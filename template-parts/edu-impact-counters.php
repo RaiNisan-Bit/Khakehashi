@@ -72,13 +72,20 @@ if ( empty( $counters ) ) {
 
 		var duration = 1100;
 		var start = performance.now();
+		function setNumText(str) {
+			if (el.firstChild && el.firstChild.nodeType === 3) {
+				el.firstChild.nodeValue = str;
+			} else {
+				el.textContent = str;
+			}
+		}
 		function tick(now) {
 			var p = Math.min((now - start) / duration, 1);
 			var eased = 1 - Math.pow(1 - p, 3);
 			var val = Math.floor(eased * target);
-			el.textContent = val.toLocaleString() + suffix;
+			setNumText(val.toLocaleString() + suffix);
 			if (p < 1) requestAnimationFrame(tick);
-			else el.textContent = target.toLocaleString() + suffix;
+			else setNumText(target.toLocaleString() + suffix);
 		}
 		requestAnimationFrame(tick);
 	}

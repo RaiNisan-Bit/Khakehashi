@@ -12,55 +12,31 @@ get_header(); // Loads header.php
     
 <section class="relative w-full overflow-hidden">
   <div id="heroSlider" class="relative w-full h-[400px] sm:h-[500px] md:h-[600px] lg:h-[700px]">
-    
-    <!-- Slide 1 -->
+    <?php
+    $kh_hero_slides = function_exists( 'kh_get_education_hero_slides' ) ? kh_get_education_hero_slides( get_the_ID() ) : array();
+    foreach ( $kh_hero_slides as $kh_slide_idx => $kh_slide ) :
+      $kh_heading_tag = ( 0 === $kh_slide_idx ) ? 'h1' : 'h2';
+    ?>
+    <!-- Slide <?php echo (int) ( $kh_slide_idx + 1 ); ?> -->
     <div class="absolute inset-0 slide opacity-0">
-      <img src="<?php echo esc_url( kh_get_field('hero_image_1') ); ?>" 
-           alt="Japan"
+      <?php if ( ! empty( $kh_slide['image'] ) ) : ?>
+      <img src="<?php echo esc_url( $kh_slide['image'] ); ?>"
+           alt="<?php echo esc_attr( $kh_slide['alt'] ); ?>"
            class="w-full h-full object-cover scale-100 transform transition-transform duration-[5000ms] ease-in-out">
+      <?php endif; ?>
       <div class="absolute inset-0 bg-black/30"></div>
       <div class="absolute inset-0 flex flex-col justify-center items-center text-center px-4">
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white"><?php echo esc_html( kh_get_field('hero_title_1') ); ?></h1>
-        <p class="mt-4 text-base sm:text-lg md:text-xl text-white opacity-90"><?php echo esc_html( kh_get_field('sub_heading_1') ); ?></p>
+        <<?php echo $kh_heading_tag; ?> class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white"><?php echo esc_html( $kh_slide['title'] ); ?></<?php echo $kh_heading_tag; ?>>
+        <?php if ( ! empty( $kh_slide['subtitle'] ) ) : ?>
+        <p class="mt-4 text-base sm:text-lg md:text-xl text-white opacity-90"><?php echo esc_html( $kh_slide['subtitle'] ); ?></p>
+        <?php endif; ?>
         <div class="mt-6 flex flex-col sm:flex-row gap-4">
-          <a href="https://wa.me/9779768582326" class="bg-white text-red-600 px-6 py-3 rounded font-bold hover:scale-105 transition">Chat with a Consultant</a>
-          <a href="<?php echo get_permalink(18); ?>" class="bg-white text-red-600 px-6 py-3 rounded font-bold hover:scale-105 transition">Our Services</a>
+          <a href="<?php echo esc_url( $kh_slide['btn1_url'] ); ?>" class="bg-white text-red-600 px-6 py-3 rounded font-bold hover:scale-105 transition"><?php echo esc_html( $kh_slide['btn1_text'] ); ?></a>
+          <a href="<?php echo esc_url( $kh_slide['btn2_url'] ); ?>" class="bg-white text-red-600 px-6 py-3 rounded font-bold hover:scale-105 transition"><?php echo esc_html( $kh_slide['btn2_text'] ); ?></a>
         </div>
       </div>
     </div>
-
-    <!-- Slide 2 -->
-    <div class="absolute inset-0 slide opacity-0">
-      <img src="<?php echo esc_url( kh_get_field('hero_image_2') ); ?>" 
-           alt="Japan City"
-           class="w-full h-full object-cover scale-100 transform transition-transform duration-[5000ms] ease-in-out">
-      <div class="absolute inset-0 bg-black/30"></div>
-      <div class="absolute inset-0 flex flex-col justify-center items-center text-center px-4">
-        <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white"><?php echo esc_html( kh_get_field('hero_title_2') ); ?></h2>
-        <p class="mt-4 text-base sm:text-lg md:text-xl text-white opacity-90"><?php echo esc_html( kh_get_field('sub_heading_2') ); ?></p>
-         <div class="mt-6 flex flex-col sm:flex-row gap-4">
-          <a href="https://wa.me/9779768582326" class="bg-white text-red-600 px-6 py-3 rounded font-bold hover:scale-105 transition">Chat with a Consultant</a>
-          <a href="<?php echo get_permalink(18); ?>" class="bg-white text-red-600 px-6 py-3 rounded font-bold hover:scale-105 transition">Our Services</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Slide 3 -->
-    <div class="absolute inset-0 slide opacity-0">
-      <img src="<?php echo esc_url( kh_get_field('hero_image_3') ); ?>" 
-           alt="University"
-           class="w-full h-full object-cover scale-100 transform transition-transform duration-[5000ms] ease-in-out">
-      <div class="absolute inset-0 bg-black/30"></div>
-      <div class="absolute inset-0 flex flex-col justify-center items-center text-center px-4">
-        <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white"><?php echo esc_html( kh_get_field('hero_title_3') ); ?></h2>
-        <p class="mt-4 text-base sm:text-lg md:text-xl text-white opacity-90"><?php echo esc_html( kh_get_field('sub_heading_3') ); ?></p>
-         <div class="mt-6 flex flex-col sm:flex-row gap-4">
-          <a href="https://wa.me/9779768582326" class="bg-white text-red-600 px-6 py-3 rounded font-bold hover:scale-105 transition">Chat with a Consultant</a>
-          <a href="<?php echo get_permalink(18); ?>" class="bg-white text-red-600 px-6 py-3 rounded font-bold hover:scale-105 transition">Our Services</a>
-        </div>
-      </div>
-    </div>
-    
+    <?php endforeach; ?>
   </div>
 </section>
 

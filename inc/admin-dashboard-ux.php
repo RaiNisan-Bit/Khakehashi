@@ -53,6 +53,7 @@ function kh_render_control_center_widget() {
 			<h3 style="margin:0 0 6px;font-size:14px;color:#9a3412;">&#127891; Education Consultancy</h3>
 			<p style="margin:0 0 10px;font-size:12px;color:#7c2d12;">Add Schools &amp; Universities, Language Classes, Intakes, Cities, Team &amp; Translator.</p>
 			<div style="display:flex;flex-wrap:wrap;gap:6px;">
+				<a class="button button-primary button-small" href="<?php echo esc_url( admin_url( 'edit.php?post_type=hero_slide' ) ); ?>">Hero Slides</a>
 				<a class="button button-primary button-small" href="<?php echo esc_url( admin_url( 'edit.php?post_type=edu_partner&kh_ep_type=language' ) ); ?>">Language Schools</a>
 				<a class="button button-primary button-small" href="<?php echo esc_url( admin_url( 'edit.php?post_type=edu_partner&kh_ep_type=university' ) ); ?>">Universities</a>
 				<a class="button button-small" href="<?php echo esc_url( admin_url( 'admin.php?page=kh-edu-trust' ) ); ?>">Education Settings &amp; Classes</a>
@@ -141,6 +142,7 @@ function kh_reorder_admin_sidebar( $menu_order ) {
 
 		// Education Consultancy Group
 		'kh-sep-edu',
+		'edit.php?post_type=hero_slide',
 		'edit.php?post_type=edu_partner&kh_ep_type=language',
 		'edit.php?post_type=edu_partner&kh_ep_type=university',
 		'edit.php?post_type=language_course',
@@ -208,15 +210,14 @@ function kh_admin_sidebar_group_styles() {
 		#adminmenu li.kh-admin-group-label {
 			height: auto !important;
 			margin: 12px 8px 4px !important;
-			padding: 5px 10px !important;
+			padding: 0 !important;
 			font-size: 10px !important;
 			font-weight: 800 !important;
 			letter-spacing: 0.08em !important;
 			color: #ffffff !important;
 			text-transform: uppercase !important;
 			border-radius: 5px !important;
-			pointer-events: none !important;
-			cursor: default !important;
+			overflow: hidden !important;
 		}
 		#adminmenu li.kh-admin-group-label .separator {
 			display: none !important;
@@ -224,16 +225,92 @@ function kh_admin_sidebar_group_styles() {
 		#adminmenu li.kh-grp-shared { background: #475569 !important; }
 		#adminmenu li.kh-grp-edu    { background: #EC4724 !important; }
 		#adminmenu li.kh-grp-travel { background: #2a6db5 !important; }
-		#adminmenu li.kh-grp-system { background: #334155 !important; color: #cbd5e1 !important; }
-
-		#adminmenu li.kh-grp-shared::after { content: "MAIN GATE & SHARED"; }
-		#adminmenu li.kh-grp-edu::after    { content: "EDUCATION SITE"; }
-		#adminmenu li.kh-grp-travel::after { content: "TRAVEL / TOURS SITE"; }
+		#adminmenu li.kh-grp-system {
+			background: #334155 !important;
+			color: #cbd5e1 !important;
+			padding: 5px 10px !important;
+			pointer-events: none !important;
+			cursor: default !important;
+		}
 		#adminmenu li.kh-grp-system::after { content: "PAGES & SYSTEM"; }
+
+		#adminmenu li.kh-admin-group-label a.kh-grp-link {
+			display: flex !important;
+			align-items: center !important;
+			justify-content: space-between !important;
+			padding: 6px 10px !important;
+			color: #ffffff !important;
+			text-decoration: none !important;
+			font-size: 10px !important;
+			font-weight: 800 !important;
+			letter-spacing: 0.08em !important;
+			line-height: 1.3 !important;
+			background: transparent !important;
+			transition: background-color 0.15s ease, filter 0.15s ease !important;
+		}
+		#adminmenu li.kh-admin-group-label a.kh-grp-link:hover,
+		#adminmenu li.kh-admin-group-label a.kh-grp-link:focus {
+			background: rgba(255, 255, 255, 0.14) !important;
+			color: #ffffff !important;
+			box-shadow: none !important;
+		}
+		#adminmenu li.kh-admin-group-label a.kh-grp-link .kh-grp-ext {
+			font-size: 11px !important;
+			opacity: 0.88 !important;
+			margin-left: 6px !important;
+		}
 	</style>
 	<?php
 }
 add_action( 'admin_head', 'kh_admin_sidebar_group_styles' );
+
+function kh_admin_sidebar_group_links_script() {
+	$links = array(
+		'kh-grp-shared' => array(
+			'label' => 'MAIN GATE & SHARED',
+			'url'   => home_url( '/' ),
+			'title' => 'Open Main Gate Portal in new tab',
+		),
+		'kh-grp-edu'    => array(
+			'label' => 'EDUCATION SITE',
+			'url'   => home_url( '/education/' ),
+			'title' => 'Open Education Site in new tab',
+		),
+		'kh-grp-travel' => array(
+			'label' => 'TRAVEL / TOURS SITE',
+			'url'   => home_url( '/travelsandtours/' ),
+			'title' => 'Open Educational Tours Site in new tab',
+		),
+	);
+	?>
+	<script>
+	(function(){
+		var map = <?php echo wp_json_encode( $links ); ?>;
+		Object.keys(map).forEach(function(cls){
+			var li = document.querySelector('#adminmenu li.' + cls);
+			if (!li || li.querySelector('a.kh-grp-link')) return;
+			var cfg = map[cls];
+			var a = document.createElement('a');
+			a.className = 'kh-grp-link';
+			a.href = cfg.url;
+			a.target = '_blank';
+			a.rel = 'noopener noreferrer';
+			a.title = cfg.title;
+			var txt = document.createElement('span');
+			txt.textContent = cfg.label;
+			var ext = document.createElement('span');
+			ext.className = 'kh-grp-ext';
+			ext.setAttribute('aria-hidden', 'true');
+			ext.textContent = '\u2197';
+			a.appendChild(txt);
+			a.appendChild(ext);
+			li.appendChild(a);
+		});
+	})();
+	</script>
+	<?php
+}
+add_action( 'admin_footer', 'kh_admin_sidebar_group_links_script' );
 
 /* ============================================================================
  * 3. HELPFUL "WHERE THIS APPEARS" HINTS ON CPT LIST & EDIT SCREENS
@@ -246,6 +323,7 @@ function kh_show_cpt_location_hint() {
 	}
 
 	$hints = array(
+		'hero_slide'         => 'Education Site → Homepage Hero Slider (/education/). Set a Featured Image for each slide and use Order (0, 1, 2...) to sort.',
 		'edu_city'           => 'Education Site → Study Destinations Carousel (/education/#cities). Set a Featured Image for each city.',
 		'edu_partner'        => 'Education Site → Partner Schools & Institutions Marquee. Set a Featured Image for the school logo.',
 		'testimonial'        => 'Education Site → Student Voices Carousel & Full Story Popup (/education/).',

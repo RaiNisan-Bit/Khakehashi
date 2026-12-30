@@ -17,6 +17,90 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! defined( 'KH_KHAKEBOT_DB_VERSION' ) ) {
+	define( 'KH_KHAKEBOT_DB_VERSION', '1.0.0' );
+}
+
+/* ============================================================================
+ * 0. CHAT LOGS DATABASE SCHEMA & LOGGING HELPERS
+ * ============================================================================ */
+
+function kh_get_chat_logs_table_name() {
+	global $wpdb;
+	return $wpdb->prefix . 'kh_chat_logs';
+}
+
+function kh_maybe_create_chat_logs_table() {
+	if ( KH_KHAKEBOT_DB_VERSION === get_option( 'kh_khakebot_db_version' ) ) {
+		return;
+	}
+
+	global $wpdb;
+	$table_name      = kh_get_chat_logs_table_name();
+	$charset_collate = $wpdb->get_charset_collate();
+
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+	$sql = "CREATE TABLE {$table_name} (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		session_id varchar(64) NOT NULL,
+		created_at datetime NOT NULL,
+		scope varchar(20) NOT NULL DEFAULT 'education',
+		page_url varchar(500) NOT NULL DEFAULT '',
+		user_msg longtext NOT NULL,
+		bot_reply longtext NOT NULL,
+		mood varchar(20) NOT NULL DEFAULT 'smiling',
+		lang varchar(10) NOT NULL DEFAULT 'en',
+		PRIMARY KEY  (id),
+		KEY session_id (session_id),
+		KEY scope_created (scope, created_at),
+		KEY created_at (created_at)
+	) {$charset_collate};";
+
+	dbDelta( $sql );
+	update_option( 'kh_khakebot_db_version', KH_KHAKEBOT_DB_VERSION );
+}
+add_action( 'init', 'kh_maybe_create_chat_logs_table', 20 );
+
+function kh_log_khakebot_turn( $session_id, $scope, $page_url, $user_msg, $bot_reply, $mood = 'smiling', $lang = 'en' ) {
+	global $wpdb;
+
+	if ( KH_KHAKEBOT_DB_VERSION !== get_option( 'kh_khakebot_db_version' ) ) {
+		kh_maybe_create_chat_logs_table();
+	}
+
+	$clean_session = substr( preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $session_id ), 0, 64 );
+	if ( '' === $clean_session ) {
+		$clean_session = 'kh_' . substr( md5( uniqid( '', true ) ), 0, 24 );
+	}
+
+	$clean_scope = in_array( $scope, array( 'education', 'travel', 'maingate' ), true ) ? $scope : 'education';
+	$clean_url   = substr( esc_url_raw( (string) $page_url ), 0, 500 );
+	$clean_user  = sanitize_textarea_field( (string) $user_msg );
+	$clean_reply = sanitize_textarea_field( (string) $bot_reply );
+	$clean_mood  = in_array( $mood, array( 'smiling', 'thinking', 'sad', 'normal' ), true ) ? $mood : 'smiling';
+	$clean_lang  = substr( sanitize_key( (string) $lang ), 0, 10 );
+	if ( '' === $clean_lang ) {
+		$clean_lang = 'en';
+	}
+
+	$table_name = kh_get_chat_logs_table_name();
+	return false !== $wpdb->insert(
+		$table_name,
+		array(
+			'session_id' => $clean_session,
+			'created_at' => current_time( 'mysql' ),
+			'scope'      => $clean_scope,
+			'page_url'   => $clean_url,
+			'user_msg'   => $clean_user,
+			'bot_reply'  => $clean_reply,
+			'mood'       => $clean_mood,
+			'lang'       => $clean_lang,
+		),
+		array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' )
+	);
+}
+
 /* ============================================================================
  * 1. DEFAULTS, GETTER & SANITIZER
  * ============================================================================ */
@@ -539,6 +623,24 @@ function kh_register_khakebot_admin() {
 		'kh_render_khakebot_admin_page',
 		'dashicons-format-chat',
 		30
+	);
+
+	add_submenu_page(
+		'kh-khakebot',
+		'KhakeBot Settings',
+		'Settings',
+		'edit_pages',
+		'kh-khakebot',
+		'kh_render_khakebot_admin_page'
+	);
+
+	add_submenu_page(
+		'kh-khakebot',
+		'Chat Logs',
+		'Chat Logs',
+		'edit_pages',
+		'kh-khakebot-logs',
+		'kh_render_khakebot_logs_page'
 	);
 }
 add_action( 'admin_menu', 'kh_register_khakebot_admin' );
@@ -1081,6 +1183,95 @@ function kh_render_khakebot_widget() {
 			background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
 			border-color: #86efac;
 		}
+		@keyframes khMicPulse {
+			0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); transform: scale(1); }
+			50% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); transform: scale(1.06); }
+		}
+		#khakebot-mic {
+			width: 38px;
+			height: 38px;
+			border-radius: 12px;
+			border: 1px solid #cbd5e1;
+			background: #f8fafc;
+			color: #334155;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			flex-shrink: 0;
+			transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+		}
+		#khakebot-mic:hover:not(:disabled) {
+			background: #f1f5f9;
+			border-color: #94a3b8;
+			color: #0f172a;
+		}
+		#khakebot-mic:disabled {
+			opacity: 0.55;
+			cursor: not-allowed;
+		}
+		#khakebot-mic.is-recording {
+			background: #dc2626;
+			border-color: #dc2626;
+			color: #ffffff;
+			animation: khMicPulse 1.2s ease-in-out infinite;
+		}
+		#khakebot-voice-status {
+			display: none;
+			padding: 4px 12px 0;
+			font-size: 11.5px;
+			line-height: 1.35;
+			color: #b91c1c;
+			background: #fff;
+		}
+		#khakebot-voice-status.is-visible {
+			display: block;
+		}
+		#khakebot-voice-bar {
+			flex: 0 0 auto;
+			padding: 6px 12px 4px;
+			background: #fff;
+			border-top: 1px solid #f1f5f9;
+			display: flex;
+			align-items: center;
+			gap: 5px;
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+		#khakebot-voice-bar::-webkit-scrollbar {
+			display: none;
+		}
+		.kh-vlang-label {
+			font-size: 11px;
+			font-weight: 700;
+			color: #64748b;
+			white-space: nowrap;
+			flex-shrink: 0;
+			margin-right: 2px;
+		}
+		.kh-vlang-pill {
+			font-size: 11px;
+			font-weight: 600;
+			line-height: 1.2;
+			padding: 3px 8px;
+			border-radius: 9999px;
+			border: 1px solid #cbd5e1;
+			background: #f8fafc;
+			color: #475569;
+			cursor: pointer;
+			white-space: nowrap;
+			flex-shrink: 0;
+			transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+		}
+		.kh-vlang-pill:hover {
+			background: #f1f5f9;
+			color: #0f172a;
+		}
+		.kh-vlang-pill.is-active {
+			background: <?php echo esc_attr( $accent ); ?>;
+			border-color: <?php echo esc_attr( $accent ); ?>;
+			color: #ffffff;
+		}
 	</style>
 
 	<div id="khakebot-root" class="notranslate">
@@ -1107,9 +1298,26 @@ function kh_render_khakebot_widget() {
 			<!-- Scrollable Fixed-Height Messages -->
 			<div id="khakebot-messages"></div>
 
+			<div id="khakebot-voice-status" role="status" aria-live="polite"></div>
+
+			<!-- Voice Language Selector Bar -->
+			<div id="khakebot-voice-bar"<?php echo empty( $s['ai_api_key'] ) ? ' style="display:none;"' : ''; ?>>
+				<span class="kh-vlang-label">Voice:</span>
+				<div id="khakebot-voice-lang" role="group" aria-label="Voice input language" style="display:flex;align-items:center;gap:5px;">
+					<button type="button" class="kh-vlang-pill is-active" data-vlang="auto" aria-pressed="true">Auto</button>
+					<button type="button" class="kh-vlang-pill" data-vlang="ne" aria-pressed="false">नेपाली</button>
+					<button type="button" class="kh-vlang-pill" data-vlang="en" aria-pressed="false">EN</button>
+					<button type="button" class="kh-vlang-pill" data-vlang="ja" aria-pressed="false">日本語</button>
+					<button type="button" class="kh-vlang-pill" data-vlang="hi" aria-pressed="false">हिन्दी</button>
+				</div>
+			</div>
+
 			<!-- Input Form -->
-			<form id="khakebot-form" style="flex:0 0 auto;padding:12px;background:#fff;border-top:1px solid #e2e8f0;display:flex;align-items:center;gap:8px;">
+			<form id="khakebot-form" style="flex:0 0 auto;padding:10px 12px 12px;background:#fff;border-top:1px solid #f1f5f9;display:flex;align-items:center;gap:8px;">
 				<input type="text" id="khakebot-input" placeholder="Ask about Japan study, visas, or Japanese..." autocomplete="off" style="flex:1;min-width:0;font-size:14px;padding:10px 14px;border-radius:12px;border:1px solid #cbd5e1;outline:none;" />
+				<button type="button" id="khakebot-mic" aria-label="Voice input" title="Speak in any language"<?php echo empty( $s['ai_api_key'] ) ? ' disabled style="display:none;"' : ''; ?>>
+					<svg style="width:17px;height:17px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+				</button>
 				<button type="submit" style="padding:10px 16px;border-radius:12px;border:0;color:#fff;font-size:13px;font-weight:700;cursor:pointer;background:<?php echo esc_attr( $accent ); ?>;">Send</button>
 			</form>
 		</div>
@@ -1173,8 +1381,64 @@ function kh_render_khakebot_widget() {
 		var chips = document.getElementById('khakebot-chips');
 		var form = document.getElementById('khakebot-form');
 		var input = document.getElementById('khakebot-input');
+		var micBtn = document.getElementById('khakebot-mic');
+		var voiceStatus = document.getElementById('khakebot-voice-status');
+		var voiceBar = document.getElementById('khakebot-voice-bar');
 
 		if (!win || !launcher) return;
+
+		var voiceLang = 'auto';
+		var validVoiceLangs = ['auto', 'ne', 'en', 'ja', 'hi'];
+		try {
+			var savedVoiceLang = localStorage.getItem('kh_kb_voice_lang') || 'auto';
+			if (validVoiceLangs.indexOf(savedVoiceLang) !== -1) voiceLang = savedVoiceLang;
+		} catch (e) {}
+
+		function applyVoiceLangUI(langCode) {
+			if (validVoiceLangs.indexOf(langCode) === -1) langCode = 'auto';
+			voiceLang = langCode;
+			try { localStorage.setItem('kh_kb_voice_lang', voiceLang); } catch (e) {}
+			if (!voiceBar) return;
+			var pills = voiceBar.querySelectorAll('.kh-vlang-pill');
+			for (var i = 0; i < pills.length; i++) {
+				var p = pills[i];
+				var active = (p.getAttribute('data-vlang') === voiceLang);
+				p.classList.toggle('is-active', active);
+				p.setAttribute('aria-pressed', active ? 'true' : 'false');
+			}
+		}
+		if (voiceBar) {
+			if (!KB_AI_ON) {
+				voiceBar.style.display = 'none';
+			} else {
+				applyVoiceLangUI(voiceLang);
+				voiceBar.addEventListener('click', function(ev){
+					var btn = ev.target && ev.target.closest ? ev.target.closest('.kh-vlang-pill') : null;
+					if (!btn) return;
+					applyVoiceLangUI(btn.getAttribute('data-vlang') || 'auto');
+				});
+			}
+		}
+
+		var kbSessionId = '';
+		function getSessionId() {
+			if (kbSessionId) return kbSessionId;
+			try {
+				kbSessionId = sessionStorage.getItem('kh_kb_session_id') || '';
+				if (!kbSessionId) {
+					kbSessionId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+						? 'kh_' + window.crypto.randomUUID().replace(/-/g, '')
+						: 'kh_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+					kbSessionId = kbSessionId.slice(0, 64);
+					sessionStorage.setItem('kh_kb_session_id', kbSessionId);
+				}
+			} catch (e) {
+				if (!kbSessionId) {
+					kbSessionId = 'kh_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+				}
+			}
+			return kbSessionId;
+		}
 
 		[KB_ICON, KB_HOVER_ICON, KB_THINK_ICON, KB_SAD_ICON].forEach(function(u){
 			if (u) { var im = new Image(); im.src = u; }
@@ -1358,6 +1622,10 @@ function kh_render_khakebot_widget() {
 			fd.append('query', text);
 			fd.append('scope', KB_SCOPE);
 			fd.append('lang', (localStorage.getItem('kh_edu_lang_v3') === 'ja') ? 'ja' : 'en');
+			fd.append('voice_lang', voiceLang);
+			fd.append('session_id', getSessionId());
+			fd.append('page_url', window.location.href);
+			fd.append('is_greeting', '0');
 			fd.append('history', JSON.stringify(chatHistory.slice(-6)));
 			fetch(KB_AJAX_URL, { method: 'POST', body: fd, credentials: 'same-origin' })
 				.then(function(r){ return r.json(); })
@@ -1407,6 +1675,9 @@ function kh_render_khakebot_widget() {
 					fd.append('query', curLang === 'ja' ? 'Greet the visitor warmly in 1-2 short natural Japanese sentences as Khake-chan. Vary your phrasing freshly each time.' : 'Greet the visitor warmly in 1-2 short natural English sentences as Khake-chan. Vary your phrasing freshly each time.');
 					fd.append('scope', KB_SCOPE);
 					fd.append('lang', curLang);
+					fd.append('session_id', getSessionId());
+					fd.append('page_url', window.location.href);
+					fd.append('is_greeting', '1');
 					fetch(KB_AJAX_URL, { method: 'POST', body: fd, credentials: 'same-origin' })
 						.then(function(r){ return r.json(); })
 						.then(function(res){
@@ -1428,7 +1699,201 @@ function kh_render_khakebot_widget() {
 			input.focus();
 		}
 
+		var origPlaceholder = input ? input.placeholder : '';
+		var mediaRecorder = null;
+		var mediaStream = null;
+		var audioChunks = [];
+		var isRecording = false;
+		var recordStopTimer = null;
+		var voiceNoticeTimer = null;
+		var discardOnStop = false;
+
+		function showVoiceNotice(msg) {
+			if (!voiceStatus) return;
+			voiceStatus.textContent = msg || '';
+			voiceStatus.classList.toggle('is-visible', !!msg);
+			clearTimeout(voiceNoticeTimer);
+			if (msg) {
+				voiceNoticeTimer = setTimeout(function(){
+					voiceStatus.textContent = '';
+					voiceStatus.classList.remove('is-visible');
+				}, 4500);
+			}
+		}
+
+		function releaseMicStream() {
+			clearTimeout(recordStopTimer);
+			recordStopTimer = null;
+			if (mediaStream) {
+				try {
+					mediaStream.getTracks().forEach(function(t){ t.stop(); });
+				} catch (e) {}
+				mediaStream = null;
+			}
+			isRecording = false;
+			if (micBtn) {
+				micBtn.classList.remove('is-recording');
+				micBtn.setAttribute('aria-pressed', 'false');
+			}
+		}
+
+		function stopVoiceRecording(discard) {
+			discardOnStop = !!discard;
+			clearTimeout(recordStopTimer);
+			recordStopTimer = null;
+			if (mediaRecorder && mediaRecorder.state === 'recording') {
+				try {
+					mediaRecorder.stop();
+				} catch (e) {
+					releaseMicStream();
+					if (input) input.placeholder = origPlaceholder;
+				}
+			} else {
+				releaseMicStream();
+				if (discard && input) input.placeholder = origPlaceholder;
+			}
+		}
+
+		if (micBtn) {
+			if (!KB_AI_ON) {
+				micBtn.disabled = true;
+				micBtn.style.display = 'none';
+			} else {
+				micBtn.addEventListener('click', function(){
+					if (!KB_AI_ON) return;
+					if (isRecording) {
+						stopVoiceRecording(false);
+						return;
+					}
+					if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function' || typeof window.MediaRecorder === 'undefined') {
+						showVoiceNotice('Voice input is not supported in this browser. Please type your message.');
+						return;
+					}
+					showVoiceNotice('');
+					discardOnStop = false;
+					var audioConstraints = {
+						echoCancellation: true,
+						noiseSuppression: true,
+						autoGainControl: true,
+						channelCount: 1
+					};
+					navigator.mediaDevices.getUserMedia({ audio: audioConstraints })
+						.catch(function(err){
+							if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError' || err.name === 'NotFoundError')) {
+								throw err;
+							}
+							return navigator.mediaDevices.getUserMedia({ audio: true });
+						})
+						.then(function(stream){
+							mediaStream = stream;
+							audioChunks = [];
+							var mimeChoices = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+							var chosenMime = '';
+							if (typeof MediaRecorder.isTypeSupported === 'function') {
+								for (var i = 0; i < mimeChoices.length; i++) {
+									if (MediaRecorder.isTypeSupported(mimeChoices[i])) {
+										chosenMime = mimeChoices[i];
+										break;
+									}
+								}
+							}
+							try {
+								var recOpts = { audioBitsPerSecond: 64000 };
+								if (chosenMime) recOpts.mimeType = chosenMime;
+								mediaRecorder = new MediaRecorder(stream, recOpts);
+							} catch (err) {
+								try {
+									mediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+								} catch (err2) {
+									mediaRecorder = new MediaRecorder(stream);
+								}
+							}
+							isRecording = true;
+							micBtn.classList.add('is-recording');
+							micBtn.setAttribute('aria-pressed', 'true');
+							if (input) input.placeholder = 'Listening...';
+
+							mediaRecorder.ondataavailable = function(ev){
+								if (ev.data && ev.data.size > 0) {
+									audioChunks.push(ev.data);
+								}
+							};
+
+							mediaRecorder.onstop = function(){
+								var wasDiscarded = discardOnStop;
+								discardOnStop = false;
+								var recMime = (mediaRecorder && mediaRecorder.mimeType) || chosenMime || 'audio/webm';
+								releaseMicStream();
+								if (wasDiscarded) {
+									if (input) input.placeholder = origPlaceholder;
+									return;
+								}
+								var blob = new Blob(audioChunks, { type: recMime });
+								audioChunks = [];
+								if (!blob || blob.size < 100) {
+									if (input) input.placeholder = origPlaceholder;
+									return;
+								}
+								var ext = 'webm';
+								var lowerMime = recMime.toLowerCase();
+								if (lowerMime.indexOf('mp4') !== -1 || lowerMime.indexOf('m4a') !== -1) ext = 'm4a';
+								else if (lowerMime.indexOf('ogg') !== -1) ext = 'ogg';
+								else if (lowerMime.indexOf('wav') !== -1) ext = 'wav';
+								else if (lowerMime.indexOf('mpeg') !== -1 || lowerMime.indexOf('mp3') !== -1) ext = 'mp3';
+
+								if (input) input.placeholder = 'Transcribing...';
+								micBtn.disabled = true;
+
+								var fd = new FormData();
+								fd.append('action', 'kh_khakebot_transcribe');
+								fd.append('nonce', KB_AI_NONCE);
+								fd.append('voice_lang', voiceLang);
+								fd.append('audio', blob, 'voice.' + ext);
+
+								fetch(KB_AJAX_URL, { method: 'POST', body: fd, credentials: 'same-origin' })
+									.then(function(r){ return r.json(); })
+									.then(function(res){
+										if (input) input.placeholder = origPlaceholder;
+										micBtn.disabled = false;
+										if (res && res.success && res.data && res.data.text) {
+											var spoken = String(res.data.text).trim();
+											if (spoken && input) {
+												var existing = (input.value || '').trim();
+												input.value = existing ? (existing + ' ' + spoken) : spoken;
+												input.focus();
+											}
+										} else {
+											var errMsg = (res && res.data && res.data.message) ? res.data.message : 'Could not transcribe voice. Please try again.';
+											showVoiceNotice(errMsg);
+										}
+									})
+									.catch(function(){
+										if (input) input.placeholder = origPlaceholder;
+										micBtn.disabled = false;
+										showVoiceNotice('Voice transcription failed. Please type your message.');
+									});
+							};
+
+							mediaRecorder.start(250);
+							recordStopTimer = setTimeout(function(){
+								if (isRecording) stopVoiceRecording(false);
+							}, 45000);
+						})
+						.catch(function(){
+							releaseMicStream();
+							if (input) input.placeholder = origPlaceholder;
+							showVoiceNotice('Microphone access denied. Please allow mic access or type your message.');
+						});
+				});
+			}
+		}
+
 		function closeChat() {
+			if (isRecording) {
+				stopVoiceRecording(true);
+			} else {
+				releaseMicStream();
+			}
 			win.classList.remove('kb-open');
 			launcher.classList.remove('is-chat-open');
 			if (!thoughtDismissed) scheduleNextThought(18000);
@@ -1473,9 +1938,14 @@ function kh_handle_khakebot_ai() {
 		wp_send_json_error( array( 'message' => 'Too many requests.' ), 429 );
 	}
 
-	$query = isset( $_POST['query'] ) ? sanitize_text_field( wp_unslash( $_POST['query'] ) ) : '';
-	$scope = isset( $_POST['scope'] ) ? sanitize_key( wp_unslash( $_POST['scope'] ) ) : 'education';
-	$lang  = isset( $_POST['lang'] ) && 'ja' === sanitize_key( wp_unslash( $_POST['lang'] ) ) ? 'ja' : 'en';
+	$query       = isset( $_POST['query'] ) ? sanitize_text_field( wp_unslash( $_POST['query'] ) ) : '';
+	$raw_scope   = isset( $_POST['scope'] ) ? sanitize_key( wp_unslash( $_POST['scope'] ) ) : 'education';
+	$scope       = in_array( $raw_scope, array( 'education', 'travel', 'maingate' ), true ) ? $raw_scope : 'education';
+	$lang        = isset( $_POST['lang'] ) && 'ja' === sanitize_key( wp_unslash( $_POST['lang'] ) ) ? 'ja' : 'en';
+	$voice_lang  = isset( $_POST['voice_lang'] ) ? sanitize_key( wp_unslash( $_POST['voice_lang'] ) ) : '';
+	$session_id  = isset( $_POST['session_id'] ) ? sanitize_text_field( wp_unslash( $_POST['session_id'] ) ) : '';
+	$page_url    = isset( $_POST['page_url'] ) ? esc_url_raw( wp_unslash( $_POST['page_url'] ) ) : '';
+	$is_greeting = isset( $_POST['is_greeting'] ) ? sanitize_text_field( wp_unslash( $_POST['is_greeting'] ) ) : '0';
 	if ( '' === trim( $query ) ) {
 		wp_send_json_error( array( 'message' => 'Empty query.' ), 400 );
 	}
@@ -1485,6 +1955,13 @@ function kh_handle_khakebot_ai() {
 	$model   = trim( (string) ( $s['ai_model'] ?? 'openai/gpt-oss-20b' ) );
 	if ( '' === $api_key ) {
 		wp_send_json_error( array( 'message' => 'AI not configured.' ), 400 );
+	}
+
+	$has_devanagari_ne = (bool) preg_match( '/[\x{0900}-\x{097F}]/u', $query ) && 'hi' !== $voice_lang;
+	$has_romanized_ne  = (bool) preg_match( '/\b(k\s+xa|k\s+cha|ke\s+chha|ke\s+xa|garnu\s+parxa|garnu\s+parcha|kun\s+kun|padhna|bujhna|nepali\s+bhasa|tapai|tapaiko|hajur|kati\s+lagcha|kati\s+lagxa|kahile|hunxa|huncha|man\s+xa|man\s+chha|kasto\s+cha|kasto\s+xa)\b/i', $query );
+	$is_nepali_query   = ( 'ne' === $voice_lang || $has_devanagari_ne || $has_romanized_ne );
+	if ( $is_nepali_query && 'openai/gpt-oss-20b' === $model ) {
+		$model = 'openai/gpt-oss-120b';
 	}
 
 	$site_index = kh_build_khakebot_site_knowledge( $scope );
@@ -1526,9 +2003,10 @@ function kh_handle_khakebot_ai() {
 		}
 	}
 
+	$nepali_rule = ' When replying in Devanagari Nepali, ALWAYS use pure, respectful, grammatically accurate Nepali (e.g., "तपाईं", "तपाईंको", "हजुर", "छ", "हुन्छ", "बुझ्छु", "सकिन्छ") and STRICTLY FORBID Hindi words or grammar (never use "तुमको", "आपका", "क्या", "है", "नहीं", "चाहिए"). If the user message came from voice-to-text with phonetic typos, infer the intended question naturally from context without echoing garbled words.';
 	$lang_rule = ( 'ja' === $lang )
-		? ' Default language is Japanese (日本語), but ALWAYS match the exact language and script of the user’s message (e.g. if they write in Romanized Nepali like "k garnu parxa", reply in Romanized Nepali; if English, reply in English; if Devanagari Nepali, reply in Devanagari).'
-		: ' ALWAYS match the exact language and script of the user’s latest message: if they write in Romanized Nepali (Nepali in English letters like "k cha", "padhna man xa", "yessari lekhyo vane"), reply in natural Romanized Nepali (using English letters, NOT Devanagari and NOT English); if Devanagari Nepali, reply in Devanagari; if Japanese, reply in Japanese; if English or any other language, reply in that same language.';
+		? ' Default language is Japanese (日本語), but ALWAYS match the exact language and script of the user’s message (e.g. if they write in Romanized Nepali like "k garnu parxa", reply in Romanized Nepali; if Devanagari Nepali, reply in pure Devanagari Nepali; if English, reply in English).' . $nepali_rule
+		: ' ALWAYS match the exact language and script of the user’s latest message: if they write in Romanized Nepali (Nepali in English letters like "k cha", "padhna man xa", "yessari lekhyo vane"), reply in natural Romanized Nepali (using English letters, NOT Devanagari and NOT English); if Devanagari Nepali, reply in pure Devanagari Nepali; if Japanese, reply in Japanese; if English or any other language, reply in that same language.' . $nepali_rule;
 	$mood_rule = $lang_rule . " Keep every reply short and concise (2-4 sentences max, under 80 words; never write long essays). Start your reply with one mood tag: [MOOD:smiling], [MOOD:thinking], [MOOD:sad], or [MOOD:normal] matching your reply's emotion.";
 	if ( 'travel' === $scope ) {
 		$sys = "You are KhakeBot, the Educational Tours Advisor for Khakehashi Educational Tours & Travels (Bagbazar, Kathmandu). Answer naturally in your own voice using the context below when relevant. Keep replies concise and friendly." . $mood_rule . "\n\nLive Info: {$live_extra}\n\nContext:\n" . implode( "\n", $ctx_lines );
@@ -1589,6 +2067,18 @@ function kh_handle_khakebot_ai() {
 		$text = trim( substr( $text, strlen( $mm[0] ) ) );
 	}
 
+	if ( '1' !== $is_greeting ) {
+		$log_lang = $lang;
+		if ( preg_match( '/[\x{3040}-\x{309F}\x{30A0}-\x{30FF}\x{4E00}-\x{9FFF}]/u', $query ) ) {
+			$log_lang = 'ja';
+		} elseif ( 'hi' === $voice_lang && preg_match( '/[\x{0900}-\x{097F}]/u', $query ) ) {
+			$log_lang = 'hi';
+		} elseif ( $is_nepali_query || preg_match( '/[\x{0900}-\x{097F}]/u', $query ) ) {
+			$log_lang = 'ne';
+		}
+		kh_log_khakebot_turn( $session_id, $scope, $page_url, $query, $text, $mood, $log_lang );
+	}
+
 	$show_wa = (bool) preg_match( '/\b(whatsapp|contact|call|phone|counsel|apply|admission|fee|fees|tuition|cost|deadline|date|coe|document|checklist|book|proposal|visit|office|location)\b/i', $query );
 	wp_send_json_success(
 		array(
@@ -1600,3 +2090,638 @@ function kh_handle_khakebot_ai() {
 }
 add_action( 'wp_ajax_kh_khakebot_ai', 'kh_handle_khakebot_ai' );
 add_action( 'wp_ajax_nopriv_kh_khakebot_ai', 'kh_handle_khakebot_ai' );
+
+/* ============================================================================
+ * 6. GROQ WHISPER VOICE-TO-TEXT AJAX ENDPOINT (ANY LANGUAGE, STT ONLY)
+ * ============================================================================ */
+
+function kh_khakebot_call_whisper( $api_key, $tmp_name, $clean_mime, $ext, $model, $language = '', $prompt = '', $is_local = false ) {
+	$curl_file   = new CURLFile( $tmp_name, $clean_mime, 'voice.' . $ext );
+	$post_fields = array(
+		'file'            => $curl_file,
+		'model'           => $model,
+		'response_format' => 'verbose_json',
+		'temperature'     => '0',
+	);
+	if ( '' !== $language ) {
+		$post_fields['language'] = $language;
+	}
+	if ( '' !== $prompt ) {
+		$post_fields['prompt'] = $prompt;
+	}
+
+	$ch = curl_init( 'https://api.groq.com/openai/v1/audio/transcriptions' );
+	curl_setopt_array(
+		$ch,
+		array(
+			CURLOPT_POST           => true,
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_TIMEOUT        => 30,
+			CURLOPT_SSL_VERIFYPEER => ! $is_local,
+			CURLOPT_SSL_VERIFYHOST => $is_local ? 0 : 2,
+			CURLOPT_HTTPHEADER     => array(
+				'Authorization: Bearer ' . $api_key,
+			),
+			CURLOPT_POSTFIELDS     => $post_fields,
+		)
+	);
+
+	$raw_body  = curl_exec( $ch );
+	$curl_err  = curl_error( $ch );
+	$http_code = (int) curl_getinfo( $ch, CURLINFO_HTTP_CODE );
+	curl_close( $ch );
+
+	if ( false === $raw_body || '' !== $curl_err || 200 !== $http_code ) {
+		return array(
+			'ok'        => false,
+			'http_code' => $http_code,
+		);
+	}
+
+	$json = json_decode( (string) $raw_body, true );
+	if ( ! is_array( $json ) || ! isset( $json['text'] ) ) {
+		return array(
+			'ok'        => false,
+			'http_code' => 502,
+		);
+	}
+
+	return array(
+		'ok'   => true,
+		'json' => $json,
+	);
+}
+
+function kh_khakebot_whisper_avg_logprob( $json ) {
+	if ( empty( $json['segments'] ) || ! is_array( $json['segments'] ) ) {
+		return null;
+	}
+	$sum   = 0.0;
+	$count = 0;
+	foreach ( $json['segments'] as $seg ) {
+		if ( is_array( $seg ) && isset( $seg['avg_logprob'] ) && is_numeric( $seg['avg_logprob'] ) ) {
+			$sum += (float) $seg['avg_logprob'];
+			$count++;
+		}
+	}
+	return $count > 0 ? ( $sum / $count ) : null;
+}
+
+function kh_khakebot_polish_nepali_transcript( $api_key, $raw_text, $is_local = false ) {
+	$raw_text = trim( (string) $raw_text );
+	if ( '' === $raw_text || ! preg_match( '/[\x{0900}-\x{097F}]/u', $raw_text ) ) {
+		return $raw_text;
+	}
+
+	$resp = wp_remote_post(
+		'https://api.groq.com/openai/v1/chat/completions',
+		array(
+			'timeout'   => 6,
+			'sslverify' => ! $is_local,
+			'headers'   => array(
+				'Content-Type'  => 'application/json',
+				'Authorization' => 'Bearer ' . $api_key,
+			),
+			'body'      => wp_json_encode(
+				array(
+					'model'            => 'openai/gpt-oss-120b',
+					'reasoning_effort' => 'low',
+					'temperature'      => 0.1,
+					'max_tokens'       => 220,
+					'messages'         => array(
+						array(
+							'role'    => 'system',
+							'content' => 'You clean Nepali speech-to-text transcripts for Khakehashi Education Consultancy (Khake-chan, Japan study, Japanese language classes, JLPT, SSW visa, Kathmandu). Fix ONLY obvious phonetic ASR misspellings and Devanagari Nepali grammar. Do NOT translate, do NOT answer the question, and do NOT alter the speaker\'s intent. Output ONLY the cleaned Nepali sentence with no quotes or explanation.',
+						),
+						array(
+							'role'    => 'user',
+							'content' => $raw_text,
+						),
+					),
+				)
+			),
+		)
+	);
+
+	if ( is_wp_error( $resp ) || 200 !== wp_remote_retrieve_response_code( $resp ) ) {
+		return $raw_text;
+	}
+
+	$body   = json_decode( wp_remote_retrieve_body( $resp ), true );
+	$clean  = isset( $body['choices'][0]['message']['content'] ) ? trim( sanitize_textarea_field( (string) $body['choices'][0]['message']['content'] ) ) : '';
+	if ( '' === $clean || strlen( $clean ) > ( strlen( $raw_text ) * 3 + 80 ) ) {
+		return $raw_text;
+	}
+
+	return $clean;
+}
+
+function kh_handle_khakebot_transcribe() {
+	if ( ! check_ajax_referer( 'kh_khakebot_ai_nonce', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => 'Invalid security token.' ), 403 );
+	}
+
+	if ( function_exists( 'kh_check_rate_limit' ) && ! kh_check_rate_limit( 'khakebot_transcribe', 20, 300 ) ) {
+		wp_send_json_error( array( 'message' => 'Too many voice requests. Please wait a moment.' ), 429 );
+	}
+
+	$s       = kh_get_khakebot_settings();
+	$api_key = trim( (string) ( $s['ai_api_key'] ?? '' ) );
+	if ( '' === $api_key ) {
+		wp_send_json_error( array( 'message' => 'AI not configured.' ), 400 );
+	}
+
+	if ( empty( $_FILES['audio'] ) || ! is_array( $_FILES['audio'] ) ) {
+		wp_send_json_error( array( 'message' => 'Missing audio recording.' ), 400 );
+	}
+
+	$file = $_FILES['audio'];
+	if ( ! isset( $file['error'] ) || UPLOAD_ERR_OK !== (int) $file['error'] ) {
+		wp_send_json_error( array( 'message' => 'Audio upload failed.' ), 400 );
+	}
+
+	$tmp_name = isset( $file['tmp_name'] ) ? (string) $file['tmp_name'] : '';
+	$size     = isset( $file['size'] ) ? (int) $file['size'] : 0;
+	if ( '' === $tmp_name || ! is_uploaded_file( $tmp_name ) || $size <= 0 || $size > 10 * 1024 * 1024 ) {
+		wp_send_json_error( array( 'message' => 'Invalid audio size (must be under 10 MB).' ), 400 );
+	}
+
+	$raw_mime = isset( $file['type'] ) ? (string) $file['type'] : '';
+	if ( function_exists( 'finfo_open' ) ) {
+		$finfo = finfo_open( FILEINFO_MIME_TYPE );
+		if ( $finfo ) {
+			$detected = finfo_file( $finfo, $tmp_name );
+			finfo_close( $finfo );
+			if ( is_string( $detected ) && '' !== $detected && 'application/octet-stream' !== $detected ) {
+				$raw_mime = $detected;
+			}
+		}
+	}
+
+	$mime_parts = explode( ';', $raw_mime );
+	$clean_mime = strtolower( trim( (string) $mime_parts[0] ) );
+
+	$mime_to_ext = array(
+		'audio/webm'        => 'webm',
+		'video/webm'        => 'webm',
+		'audio/ogg'         => 'ogg',
+		'application/ogg'   => 'ogg',
+		'audio/mp4'         => 'm4a',
+		'video/mp4'         => 'mp4',
+		'audio/x-m4a'       => 'm4a',
+		'audio/m4a'         => 'm4a',
+		'audio/aac'         => 'm4a',
+		'audio/wav'         => 'wav',
+		'audio/x-wav'       => 'wav',
+		'audio/wave'        => 'wav',
+		'audio/mpeg'        => 'mp3',
+		'audio/mp3'         => 'mp3',
+		'audio/flac'        => 'flac',
+	);
+
+	$allowed_exts = array( 'webm', 'ogg', 'mp4', 'm4a', 'wav', 'mp3', 'mpeg', 'flac' );
+	$ext          = isset( $mime_to_ext[ $clean_mime ] ) ? $mime_to_ext[ $clean_mime ] : '';
+
+	if ( '' === $ext && ! empty( $file['name'] ) ) {
+		$client_ext = strtolower( pathinfo( (string) $file['name'], PATHINFO_EXTENSION ) );
+		if ( in_array( $client_ext, $allowed_exts, true ) ) {
+			$ext = $client_ext;
+		}
+	}
+
+	if ( '' === $ext ) {
+		wp_send_json_error( array( 'message' => 'Unsupported audio format.' ), 400 );
+	}
+
+	if ( '' === $clean_mime || 'application/octet-stream' === $clean_mime ) {
+		$ext_to_mime = array(
+			'webm' => 'audio/webm',
+			'ogg'  => 'audio/ogg',
+			'mp4'  => 'audio/mp4',
+			'm4a'  => 'audio/mp4',
+			'wav'  => 'audio/wav',
+			'mp3'  => 'audio/mpeg',
+			'mpeg' => 'audio/mpeg',
+			'flac' => 'audio/flac',
+		);
+		$clean_mime  = $ext_to_mime[ $ext ];
+	}
+
+	if ( ! function_exists( 'curl_init' ) || ! class_exists( 'CURLFile' ) ) {
+		wp_send_json_error( array( 'message' => 'Server cURL support unavailable.' ), 500 );
+	}
+
+	$host     = wp_parse_url( home_url(), PHP_URL_HOST );
+	$is_local = in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true );
+
+	$raw_vlang  = isset( $_POST['voice_lang'] ) ? sanitize_key( wp_unslash( $_POST['voice_lang'] ) ) : 'auto';
+	$voice_lang = in_array( $raw_vlang, array( 'ne', 'en', 'ja', 'hi' ), true ) ? $raw_vlang : '';
+
+	$prompts = array(
+		'ne'   => 'खाकेहासी, खाके-चान, जापान अध्ययन, जापानी भाषा कक्षा, भिसा, काठमाडौँ, JLPT, SSW, नमस्ते, के छ, तपाईं।',
+		'ja'   => 'Khakehashi、Khake-chan、日本留学、日本語学校、JLPT、特定技能、ビザ。',
+		'en'   => 'Khakehashi, Khake-chan, Japan study, JLPT, SSW visa, Kathmandu.',
+		'hi'   => 'Khakehashi, Khake-chan, जापान अध्ययन, जापानी भाषा, वीजा, JLPT, SSW.',
+		'auto' => 'Khakehashi, Khake-chan, Japan, JLPT, SSW, नेपाली, 日本語, English',
+	);
+	$prompt = '' !== $voice_lang ? $prompts[ $voice_lang ] : $prompts['auto'];
+
+	$used_model = 'whisper-large-v3';
+	$res        = kh_khakebot_call_whisper( $api_key, $tmp_name, $clean_mime, $ext, $used_model, $voice_lang, $prompt, $is_local );
+	if ( empty( $res['ok'] ) ) {
+		$used_model = 'whisper-large-v3-turbo';
+		$res        = kh_khakebot_call_whisper( $api_key, $tmp_name, $clean_mime, $ext, $used_model, $voice_lang, $prompt, $is_local );
+	}
+
+	if ( empty( $res['ok'] ) ) {
+		wp_send_json_error( array( 'message' => 'Transcription service error.' ), 502 );
+	}
+
+	$json          = $res['json'];
+	$text          = trim( sanitize_textarea_field( (string) $json['text'] ) );
+	$detected_lang = strtolower( trim( (string) ( $json['language'] ?? '' ) ) );
+	$rescued_ne    = false;
+
+	if ( '' === $voice_lang ) {
+		$ok_langs      = array( 'en', 'english', 'ja', 'japanese', 'ne', 'nepali', 'hi', 'hindi' );
+		$avg_logprob   = kh_khakebot_whisper_avg_logprob( $json );
+		$low_conf_lang = ( ! in_array( $detected_lang, $ok_langs, true ) && ( null === $avg_logprob || $avg_logprob < -0.35 ) );
+		$garbled_ne    = (bool) preg_match( '/(नेबली|बुश्ता|चाप\s*पान|कोपकुन|अरो\s*एवाइलेबल)/u', $text );
+
+		if ( $low_conf_lang || $garbled_ne ) {
+			$rescue = kh_khakebot_call_whisper( $api_key, $tmp_name, $clean_mime, $ext, $used_model, 'ne', $prompts['ne'], $is_local );
+			if ( ! empty( $rescue['ok'] ) && isset( $rescue['json']['text'] ) ) {
+				$rescue_text = trim( sanitize_textarea_field( (string) $rescue['json']['text'] ) );
+				if ( '' !== $rescue_text ) {
+					$rescue_logprob = kh_khakebot_whisper_avg_logprob( $rescue['json'] );
+					if ( $garbled_ne || null === $avg_logprob || null === $rescue_logprob || $rescue_logprob >= ( $avg_logprob - 0.15 ) || preg_match( '/[\x{0900}-\x{097F}]/u', $rescue_text ) ) {
+						$text          = $rescue_text;
+						$detected_lang = 'ne';
+						$rescued_ne    = true;
+					}
+				}
+			}
+		}
+	}
+
+	$is_nepali_transcript = (
+		'ne' === $voice_lang
+		|| $rescued_ne
+		|| in_array( $detected_lang, array( 'ne', 'nepali' ), true )
+		|| ( 'hi' !== $voice_lang && ! in_array( $detected_lang, array( 'hi', 'hindi' ), true ) && (bool) preg_match( '/[\x{0900}-\x{097F}]/u', $text ) )
+	);
+
+	if ( $is_nepali_transcript && '' !== $text ) {
+		$text = kh_khakebot_polish_nepali_transcript( $api_key, $text, $is_local );
+	}
+
+	wp_send_json_success( array( 'text' => $text ) );
+}
+add_action( 'wp_ajax_kh_khakebot_transcribe', 'kh_handle_khakebot_transcribe' );
+add_action( 'wp_ajax_nopriv_kh_khakebot_transcribe', 'kh_handle_khakebot_transcribe' );
+
+/* ============================================================================
+ * 7. WP ADMIN CHAT LOGS VIEWER, CLEAR LOGS & CSV EXPORT
+ * ============================================================================ */
+
+function kh_build_chat_logs_where( $scope, $search ) {
+	global $wpdb;
+	$clauses = array( '1=1' );
+	$params  = array();
+
+	if ( in_array( $scope, array( 'education', 'travel', 'maingate' ), true ) ) {
+		$clauses[] = 'scope = %s';
+		$params[]  = $scope;
+	}
+
+	if ( '' !== $search ) {
+		$like      = '%' . $wpdb->esc_like( $search ) . '%';
+		$clauses[] = '(user_msg LIKE %s OR bot_reply LIKE %s OR session_id LIKE %s OR page_url LIKE %s)';
+		$params[]  = $like;
+		$params[]  = $like;
+		$params[]  = $like;
+		$params[]  = $like;
+	}
+
+	return array( implode( ' AND ', $clauses ), $params );
+}
+
+function kh_csv_safe_cell( $value ) {
+	$str = (string) $value;
+	if ( '' !== $str && preg_match( '/^[=+\-@\t\r]/', $str ) ) {
+		return "'" . $str;
+	}
+	return $str;
+}
+
+function kh_render_khakebot_logs_page() {
+	if ( ! current_user_can( 'edit_pages' ) ) {
+		wp_die( esc_html__( 'You do not have permission to view chat logs.', 'khakehashi' ) );
+	}
+
+	global $wpdb;
+	if ( KH_KHAKEBOT_DB_VERSION !== get_option( 'kh_khakebot_db_version' ) ) {
+		kh_maybe_create_chat_logs_table();
+	}
+
+	$table     = kh_get_chat_logs_table_name();
+	$search    = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
+	$raw_scope = isset( $_GET['scope'] ) ? sanitize_key( wp_unslash( $_GET['scope'] ) ) : 'all';
+	$scope     = in_array( $raw_scope, array( 'all', 'education', 'travel', 'maingate' ), true ) ? $raw_scope : 'all';
+	$paged     = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
+	$per_page  = 20;
+	$offset    = ( $paged - 1 ) * $per_page;
+
+	list( $where_sql, $where_params ) = kh_build_chat_logs_where( $scope, $search );
+
+	$count_sql = "SELECT COUNT(DISTINCT session_id) FROM {$table} WHERE {$where_sql}";
+	if ( ! empty( $where_params ) ) {
+		$count_sql = $wpdb->prepare( $count_sql, $where_params );
+	}
+	$total_sessions = (int) $wpdb->get_var( $count_sql );
+	$total_pages    = max( 1, (int) ceil( $total_sessions / $per_page ) );
+
+	$turn_count_sql = "SELECT COUNT(*) FROM {$table} WHERE {$where_sql}";
+	if ( ! empty( $where_params ) ) {
+		$turn_count_sql = $wpdb->prepare( $turn_count_sql, $where_params );
+	}
+	$total_turns = (int) $wpdb->get_var( $turn_count_sql );
+
+	$sessions_sql    = "SELECT session_id, MAX(created_at) AS last_at, MIN(created_at) AS first_at, COUNT(*) AS turn_count
+		FROM {$table}
+		WHERE {$where_sql}
+		GROUP BY session_id
+		ORDER BY last_at DESC, MAX(id) DESC
+		LIMIT %d OFFSET %d";
+	$sessions_params = array_merge( $where_params, array( $per_page, $offset ) );
+	$session_rows    = $wpdb->get_results( $wpdb->prepare( $sessions_sql, $sessions_params ), ARRAY_A );
+
+	$turns_by_session = array();
+	if ( ! empty( $session_rows ) ) {
+		$session_ids  = wp_list_pluck( $session_rows, 'session_id' );
+		$placeholders = implode( ', ', array_fill( 0, count( $session_ids ), '%s' ) );
+		$turns_sql    = "SELECT * FROM {$table} WHERE session_id IN ({$placeholders}) ORDER BY created_at ASC, id ASC";
+		$all_turns    = $wpdb->get_results( $wpdb->prepare( $turns_sql, $session_ids ), ARRAY_A );
+		foreach ( $all_turns as $turn ) {
+			$sid = $turn['session_id'];
+			if ( ! isset( $turns_by_session[ $sid ] ) ) {
+				$turns_by_session[ $sid ] = array();
+			}
+			$turns_by_session[ $sid ][] = $turn;
+		}
+	}
+
+	$base_url     = admin_url( 'admin.php?page=kh-khakebot-logs' );
+	$scope_labels = array(
+		'all'       => 'All',
+		'education' => 'Education',
+		'travel'    => 'Travel',
+		'maingate'  => 'Main Gate',
+	);
+	?>
+	<div class="wrap">
+		<h1 class="wp-heading-inline">KhakeBot Chat Logs</h1>
+		<hr class="wp-header-end">
+
+		<?php if ( ! empty( $_GET['kh_cleared'] ) ) : ?>
+			<div class="notice notice-success is-dismissible">
+				<p><?php echo esc_html( sprintf( 'Cleared %d chat log entries.', isset( $_GET['deleted'] ) ? absint( $_GET['deleted'] ) : 0 ) ); ?></p>
+			</div>
+		<?php endif; ?>
+
+		<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:12px 16px;">
+			<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+				<?php
+				foreach ( array( 'all', 'education', 'travel' ) as $tab_scope ) :
+					$tab_url   = add_query_arg(
+						array_filter(
+							array(
+								'page'  => 'kh-khakebot-logs',
+								'scope' => $tab_scope,
+								's'     => $search,
+							)
+						),
+						admin_url( 'admin.php' )
+					);
+					$is_active = ( $scope === $tab_scope );
+					?>
+					<a href="<?php echo esc_url( $tab_url ); ?>" class="button <?php echo $is_active ? 'button-primary' : 'button-secondary'; ?>">
+						<?php echo esc_html( $scope_labels[ $tab_scope ] ); ?>
+					</a>
+				<?php endforeach; ?>
+				<?php if ( 'maingate' === $scope ) : ?>
+					<span class="button button-primary">Main Gate</span>
+				<?php endif; ?>
+				<span style="margin-left:8px;color:#646970;font-size:13px;">
+					<?php echo esc_html( sprintf( '%d conversations (%d turns)', $total_sessions, $total_turns ) ); ?>
+				</span>
+			</div>
+
+			<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+				<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" style="display:flex;align-items:center;gap:6px;">
+					<input type="hidden" name="page" value="kh-khakebot-logs" />
+					<input type="hidden" name="scope" value="<?php echo esc_attr( $scope ); ?>" />
+					<input type="search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="Search messages, session, URL..." class="regular-text" style="width:240px;" />
+					<button type="submit" class="button">Search</button>
+					<?php if ( '' !== $search || 'all' !== $scope ) : ?>
+						<a href="<?php echo esc_url( $base_url ); ?>" class="button">Reset</a>
+					<?php endif; ?>
+				</form>
+
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline;">
+					<?php wp_nonce_field( 'kh_export_chat_logs' ); ?>
+					<input type="hidden" name="action" value="kh_export_chat_logs" />
+					<input type="hidden" name="scope" value="<?php echo esc_attr( $scope ); ?>" />
+					<input type="hidden" name="s" value="<?php echo esc_attr( $search ); ?>" />
+					<button type="submit" class="button button-secondary">Export CSV</button>
+				</form>
+
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline;" onsubmit="return confirm('Clear matching KhakeBot chat logs? This cannot be undone.');">
+					<?php wp_nonce_field( 'kh_clear_chat_logs' ); ?>
+					<input type="hidden" name="action" value="kh_clear_chat_logs" />
+					<input type="hidden" name="scope" value="<?php echo esc_attr( $scope ); ?>" />
+					<button type="submit" class="button" style="color:#b32d2e;border-color:#b32d2e;">
+						<?php echo esc_html( 'all' === $scope ? 'Clear All Logs' : 'Clear ' . $scope_labels[ $scope ] . ' Logs' ); ?>
+					</button>
+				</form>
+			</div>
+		</div>
+
+		<?php if ( empty( $session_rows ) ) : ?>
+			<div style="background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:28px;text-align:center;color:#646970;">
+				No KhakeBot chat conversations found.
+			</div>
+		<?php else : ?>
+			<div style="display:flex;flex-direction:column;gap:14px;">
+				<?php foreach ( $session_rows as $sess ) :
+					$sid      = $sess['session_id'];
+					$turns    = isset( $turns_by_session[ $sid ] ) ? $turns_by_session[ $sid ] : array();
+					$first    = ! empty( $turns ) ? $turns[0] : array();
+					$s_scope  = isset( $first['scope'] ) ? $first['scope'] : 'education';
+					$s_lang   = isset( $first['lang'] ) ? strtoupper( $first['lang'] ) : 'EN';
+					$s_url    = isset( $first['page_url'] ) ? $first['page_url'] : '';
+					$badge_bg = ( 'travel' === $s_scope ) ? '#1d4ed8' : ( ( 'maingate' === $s_scope ) ? '#334155' : '#ea580c' );
+					$s_label  = isset( $scope_labels[ $s_scope ] ) ? $scope_labels[ $s_scope ] : ucfirst( $s_scope );
+					?>
+					<div style="background:#fff;border:1px solid #ccd0d4;border-radius:8px;overflow:hidden;">
+						<div style="background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+							<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+								<span style="background:<?php echo esc_attr( $badge_bg ); ?>;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;"><?php echo esc_html( $s_label ); ?></span>
+								<span style="background:#e2e8f0;color:#334155;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;"><?php echo esc_html( $s_lang ); ?></span>
+								<code style="font-size:12px;"><?php echo esc_html( $sid ); ?></code>
+								<?php if ( '' !== $s_url ) : ?>
+									<a href="<?php echo esc_url( $s_url ); ?>" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#2271b1;text-decoration:none;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom;"><?php echo esc_html( $s_url ); ?></a>
+								<?php endif; ?>
+							</div>
+							<div style="font-size:12px;color:#646970;">
+								<strong><?php echo (int) $sess['turn_count']; ?></strong> turns &bull;
+								<?php echo esc_html( $sess['first_at'] ); ?>
+								<?php if ( $sess['last_at'] !== $sess['first_at'] ) : ?>
+									&rarr; <?php echo esc_html( $sess['last_at'] ); ?>
+								<?php endif; ?>
+							</div>
+						</div>
+						<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px;">
+							<?php foreach ( $turns as $t ) : ?>
+								<div style="border-left:3px solid #cbd5e1;padding-left:12px;display:flex;flex-direction:column;gap:4px;">
+									<div style="font-size:11px;color:#646970;">
+										<span><?php echo esc_html( $t['created_at'] ); ?></span> &bull;
+										<span>Mood: <strong><?php echo esc_html( $t['mood'] ); ?></strong></span> &bull;
+										<span>Lang: <strong><?php echo esc_html( strtoupper( $t['lang'] ) ); ?></strong></span>
+									</div>
+									<div style="font-size:13px;color:#0f172a;">
+										<strong style="color:#1e293b;">Visitor:</strong> <?php echo nl2br( esc_html( $t['user_msg'] ) ); ?>
+									</div>
+									<div style="font-size:13px;color:#334155;">
+										<strong style="color:#ea580c;">Khake-chan:</strong> <?php echo nl2br( esc_html( $t['bot_reply'] ) ); ?>
+									</div>
+								</div>
+							<?php endforeach; ?>
+						</div>
+					</div>
+				<?php endforeach; ?>
+			</div>
+
+			<?php if ( $total_pages > 1 ) : ?>
+				<div class="tablenav bottom" style="margin-top:16px;">
+					<div class="tablenav-pages">
+						<?php
+						echo wp_kses_post(
+							paginate_links(
+								array(
+									'base'      => add_query_arg( 'paged', '%#%' ),
+									'format'    => '',
+									'prev_text' => '&laquo;',
+									'next_text' => '&raquo;',
+									'total'     => $total_pages,
+									'current'   => $paged,
+								)
+							)
+						);
+						?>
+					</div>
+				</div>
+			<?php endif; ?>
+		<?php endif; ?>
+	</div>
+	<?php
+}
+
+function kh_handle_clear_chat_logs() {
+	if ( ! current_user_can( 'edit_pages' ) ) {
+		wp_die( esc_html__( 'You do not have permission to clear chat logs.', 'khakehashi' ) );
+	}
+	check_admin_referer( 'kh_clear_chat_logs' );
+
+	global $wpdb;
+	$table     = kh_get_chat_logs_table_name();
+	$raw_scope = isset( $_POST['scope'] ) ? sanitize_key( wp_unslash( $_POST['scope'] ) ) : 'all';
+	$scope     = in_array( $raw_scope, array( 'all', 'education', 'travel', 'maingate' ), true ) ? $raw_scope : 'all';
+
+	if ( 'all' === $scope ) {
+		$deleted = (int) $wpdb->query( "DELETE FROM `{$table}`" );
+	} else {
+		$deleted = (int) $wpdb->delete( $table, array( 'scope' => $scope ), array( '%s' ) );
+	}
+
+	$redirect = add_query_arg(
+		array(
+			'page'       => 'kh-khakebot-logs',
+			'scope'      => $scope,
+			'kh_cleared' => 1,
+			'deleted'    => max( 0, $deleted ),
+		),
+		admin_url( 'admin.php' )
+	);
+	wp_safe_redirect( $redirect );
+	exit;
+}
+add_action( 'admin_post_kh_clear_chat_logs', 'kh_handle_clear_chat_logs' );
+
+function kh_handle_export_chat_logs() {
+	if ( ! current_user_can( 'edit_pages' ) ) {
+		wp_die( esc_html__( 'You do not have permission to export chat logs.', 'khakehashi' ) );
+	}
+	check_admin_referer( 'kh_export_chat_logs' );
+
+	global $wpdb;
+	if ( KH_KHAKEBOT_DB_VERSION !== get_option( 'kh_khakebot_db_version' ) ) {
+		kh_maybe_create_chat_logs_table();
+	}
+
+	$table     = kh_get_chat_logs_table_name();
+	$search    = isset( $_POST['s'] ) ? sanitize_text_field( wp_unslash( $_POST['s'] ) ) : '';
+	$raw_scope = isset( $_POST['scope'] ) ? sanitize_key( wp_unslash( $_POST['scope'] ) ) : 'all';
+	$scope     = in_array( $raw_scope, array( 'all', 'education', 'travel', 'maingate' ), true ) ? $raw_scope : 'all';
+
+	list( $where_sql, $where_params ) = kh_build_chat_logs_where( $scope, $search );
+
+	$sql = "SELECT id, session_id, created_at, scope, lang, mood, page_url, user_msg, bot_reply
+		FROM {$table}
+		WHERE {$where_sql}
+		ORDER BY created_at DESC, id DESC";
+	if ( ! empty( $where_params ) ) {
+		$sql = $wpdb->prepare( $sql, $where_params );
+	}
+	$rows = $wpdb->get_results( $sql, ARRAY_A );
+
+	while ( ob_get_level() > 0 ) {
+		ob_end_clean();
+	}
+
+	nocache_headers();
+	header( 'Content-Type: text/csv; charset=utf-8' );
+	header( 'Content-Disposition: attachment; filename="khakebot-chat-logs-' . gmdate( 'Y-m-d-His' ) . '.csv"' );
+	header( 'Pragma: no-cache' );
+	header( 'Expires: 0' );
+
+	$out = fopen( 'php://output', 'w' );
+	if ( false === $out ) {
+		exit;
+	}
+	fwrite( $out, "\xEF\xBB\xBF" );
+	fputcsv( $out, array( 'ID', 'Session ID', 'Created At', 'Scope', 'Language', 'Mood', 'Page URL', 'User Message', 'Bot Reply' ) );
+
+	if ( is_array( $rows ) ) {
+		foreach ( $rows as $row ) {
+			fputcsv(
+				$out,
+				array(
+					kh_csv_safe_cell( $row['id'] ),
+					kh_csv_safe_cell( $row['session_id'] ),
+					kh_csv_safe_cell( $row['created_at'] ),
+					kh_csv_safe_cell( $row['scope'] ),
+					kh_csv_safe_cell( $row['lang'] ),
+					kh_csv_safe_cell( $row['mood'] ),
+					kh_csv_safe_cell( $row['page_url'] ),
+					kh_csv_safe_cell( $row['user_msg'] ),
+					kh_csv_safe_cell( $row['bot_reply'] ),
+				)
+			);
+		}
+	}
+
+	fclose( $out );
+	exit;
+}
+add_action( 'admin_post_kh_export_chat_logs', 'kh_handle_export_chat_logs' );

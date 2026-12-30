@@ -329,6 +329,7 @@ require get_template_directory() . '/inc/acf-page-fields.php';
 require get_template_directory() . '/inc/seo-meta.php';
 require get_template_directory() . '/inc/maingate-settings.php';
 require get_template_directory() . '/inc/edu-trust-system.php';
+require get_template_directory() . '/inc/hero-slider-cpt.php';
 require get_template_directory() . '/inc/edu-translator.php';
 require get_template_directory() . '/inc/study-work-editor.php';
 require get_template_directory() . '/inc/khakebot.php';
