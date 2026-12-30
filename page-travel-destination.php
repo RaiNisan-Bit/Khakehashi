@@ -50,7 +50,7 @@ $dest_desc  = $kh_f('destination_page_desc', false, 'Curated Japanese cities and
 
     <!-- === SECTION: Destinations Archive Grid === -->
     <section class="py-16 md:py-24 px-[5%] max-w-7xl mx-auto">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" data-kh-cpt-locked="1">
 
             <?php 
             $paged = ( get_query_var( 'paged' ) ) ? get_query_var( 'paged' ) : 1;

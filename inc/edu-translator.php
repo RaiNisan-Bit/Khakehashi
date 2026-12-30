@@ -1380,6 +1380,7 @@ function kh_output_edu_translator_scripts() {
 		var KH_MEDIA_OVERRIDES = <?php echo wp_json_encode( $media_data ); ?>;
 		var KH_AUTO = <?php echo $auto_enabled ? 'true' : 'false'; ?>;
 		var CAN_EDIT = <?php echo $can_edit ? 'true' : 'false'; ?>;
+		var IS_CPT_SINGLE = <?php echo is_singular( array( 'destination', 'employee', 'travel_staff' ) ) ? 'true' : 'false'; ?>;
 		var AJAX_URL = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
 		var TR_NONCE = <?php echo wp_json_encode( wp_create_nonce( 'kh_edu_tr_nonce' ) ); ?>;
 		var SAVE_NONCE = <?php echo wp_json_encode( $can_edit ? wp_create_nonce( 'kh_edu_inline_ja_nonce' ) : '' ); ?>;
@@ -1589,8 +1590,15 @@ function kh_output_edu_translator_scripts() {
 			return list;
 		}
 
+		function isCptLocked(el) {
+			if (IS_CPT_SINGLE) return true;
+			if (!el || !el.closest) return false;
+			return !!el.closest('[data-kh-cpt-locked="1"], .kh-cpt-locked, #heroSlider, #khUnivGrid, #khLangGrid, .kh-edu-partner-track, .kh-edu-cities-track, .kh-edu-stories-track, .kh-gallery-grid, .kh-travel-partners-track, .kh-travel-testimonials-track');
+		}
+
 		function markEditable(parent, origNorm, origLang, node) {
 			if (!CAN_EDIT || !parent || !origNorm) return;
+			if (isCptLocked(parent)) return;
 			parent.classList.add('kh-tr-editable');
 			if (!parent.dataset.khTrOrig) {
 				parent.dataset.khTrOrig = origNorm;
@@ -1900,6 +1908,7 @@ function kh_output_edu_translator_scripts() {
 
 		function isExcludedImg(img) {
 			if (!img || img.tagName !== 'IMG') return true;
+			if (isCptLocked(img)) return true;
 			if (img.closest('#khakebot-root, #wpadminbar, #khVisualTrBar, #khVisualTrModal, .kh-lang-switcher, .kh-flag-icon, #khEduLightbox, #khStoryModal, .notranslate')) return true;
 			if (!img.dataset.khOrigSrc && !(img.getAttribute('src') || '').trim()) return true;
 			return false;
@@ -1933,6 +1942,7 @@ function kh_output_edu_translator_scripts() {
 			var candidates = document.querySelectorAll('section, .hero-slide-item, [style*="background-image"], div[class*="hero"], div[class*="banner"], main > div, #main > div, #primary > div');
 			candidates.forEach(function(el){
 				if (!el || seen.has(el)) return;
+				if (isCptLocked(el)) return;
 				if (el.closest('header, nav, #masthead, #mainNav, #mobileNav, #mobileMenu, #khakebot-root, #wpadminbar, #khVisualTrBar, #khVisualTrModal, .kh-lang-switcher, .notranslate')) return;
 				if (/^(HEADER|NAV)$/.test(el.tagName) || /^(masthead|mainNav|mobileNav|mobileMenu)$/.test(el.id || '')) return;
 				var rect = el.getBoundingClientRect();
@@ -2054,6 +2064,7 @@ function kh_output_edu_translator_scripts() {
 		function detectEditableLinks() {
 			var found = [];
 			document.querySelectorAll('a[href]').forEach(function(a){
+				if (isCptLocked(a)) return;
 				if (a.closest('#khakebot-root, #wpadminbar, #khVisualTrBar, #khVisualTrModal, #khVisualMapModal, .kh-lang-switcher, .media-modal')) return;
 				var rawHref = a.dataset.khOrigHref || (a.getAttribute('href') || '').trim();
 				if (!rawHref || rawHref.indexOf('javascript:') === 0) return;

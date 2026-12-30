@@ -308,7 +308,7 @@ get_template_part( 'template-parts/edu-gallery-section' );
     </div>
 
     <!-- FAQ Items -->
-    <div class="space-y-6">
+    <div class="space-y-6" data-kh-cpt-locked="1">
 
       <?php
       $faq_query = new WP_Query([

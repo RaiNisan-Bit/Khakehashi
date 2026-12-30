@@ -243,7 +243,7 @@ $kh_f = static function ( $selector, $post_id = false, $default = '' ) {
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-kh-cpt-locked="1">
                     <?php
                     $args = array(
                         'post_type'              => 'destination',

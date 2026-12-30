@@ -113,7 +113,7 @@ get_header();
 			<h2 class="mt-3 text-3xl md:text-4xl font-extrabold text-gray-900"><?php echo esc_html( kh_get_field( 'team_heading', false, 'Meet Our Team' ) ); ?></h2>
 		</div>
 
-		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center" data-kh-cpt-locked="1">
 			<?php
 			$team_query = new WP_Query(
 				array(

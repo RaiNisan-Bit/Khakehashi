@@ -35,7 +35,7 @@ $hero_subtitle = kh_get_field( 'services_hero_subtitle', false, '' ) ?: kh_get_f
 
 <!-- Services List -->
 <section class="py-16 md:py-20 bg-slate-50 border-b border-slate-200/70">
-	<div class="max-w-6xl mx-auto px-6 space-y-12">
+	<div class="max-w-6xl mx-auto px-6 space-y-12" data-kh-cpt-locked="1">
 		<?php
 		$args = array(
 			'post_type'      => 'services',
