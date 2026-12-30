@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+vendor/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs & temp files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.bak
+*~
+
+# Environment & secrets
+.env
+.env.*
+wp-config.php
+
+# Backups / archives
+*.wpress
+*.zip
+*.tar.gz
