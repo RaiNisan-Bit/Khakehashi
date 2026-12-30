@@ -78,6 +78,20 @@ function khakehashi_setup() {
 add_action( 'after_setup_theme', 'khakehashi_setup' );
 
 /**
+ * Use Khakehashi Group favicon in WP Admin & Login instead of the default WordPress W icon.
+ */
+function kh_output_admin_favicon() {
+	remove_action( 'admin_head', 'wp_site_icon', 99 );
+	remove_action( 'login_head', 'wp_site_icon', 99 );
+	$icon_url = esc_url( get_template_directory_uri() . '/assets/Group.png' );
+	echo '<link rel="icon" href="' . $icon_url . '" sizes="32x32" />' . "\n";
+	echo '<link rel="icon" href="' . $icon_url . '" sizes="192x192" />' . "\n";
+	echo '<link rel="apple-touch-icon" href="' . $icon_url . '" />' . "\n";
+}
+add_action( 'admin_head', 'kh_output_admin_favicon', 1 );
+add_action( 'login_head', 'kh_output_admin_favicon', 1 );
+
+/**
  * Set the global content width in pixels.
  */
 function khakehashi_content_width() {
