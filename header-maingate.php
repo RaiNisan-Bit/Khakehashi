@@ -87,7 +87,7 @@
             margin-right: auto;
             padding-left: 12px;
             padding-right: 12px;
-            height: 64px;
+            height: 74px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -95,7 +95,7 @@
         }
         @media (min-width: 640px) {
             .kh-mg-header-inner {
-                height: 68px;
+                height: 92px;
                 padding-left: 1.5rem;
                 padding-right: 1.5rem;
                 gap: 1rem;
@@ -116,8 +116,8 @@
             flex-shrink: 1;
         }
         .kh-mg-brand-logo {
-            width: 32px;
-            height: 32px;
+            width: 58px;
+            height: 58px;
             object-fit: contain;
             flex-shrink: 0;
             transition: transform 0.22s ease;
@@ -156,8 +156,8 @@
                 flex-shrink: 0;
             }
             .kh-mg-brand-logo {
-                width: 40px;
-                height: 40px;
+                width: 84px;
+                height: 84px;
             }
             .kh-mg-brand-title {
                 font-size: 15.5px;
