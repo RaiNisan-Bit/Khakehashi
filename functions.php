@@ -391,8 +391,8 @@ function khakehashi_testimonial_cpt() {
 			'has_archive'        => false,
 			'hierarchical'       => false,
 			'menu_icon'          => 'dashicons-format-quote',
-			'supports'           => array( 'title', 'editor', 'thumbnail' ),
-			'show_in_rest'       => true,
+			'supports'           => array( 'title', 'thumbnail' ),
+			'show_in_rest'       => false,
 		)
 	);
 }

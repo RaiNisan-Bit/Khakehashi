@@ -133,13 +133,13 @@
       </p>
 
       <div class="flex space-x-4 mt-4">
-        <a href="https://www.facebook.com/khakehashi" class="hover:text-orange-400 transition">
+        <a href="https://www.facebook.com/profile.php?id=61583592046271" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="hover:text-orange-400 transition">
           <i class="fa-brands fa-facebook-f text-base"></i>
         </a>
-        <a href="https://www.instagram.com/khakehashi_nepal/" class="hover:text-orange-400 transition">
+        <a href="https://www.instagram.com/khakehashi_nepal/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hover:text-orange-400 transition">
           <i class="fa-brands fa-instagram text-base"></i>
         </a>
-        <a href="https://www.tiktok.com/@khakehashi.japane?_r=1&_t=ZS-9360noQhHtg" class="hover:text-orange-400 transition">
+        <a href="https://www.tiktok.com/@khakehashi.japane?_r=1&_t=ZS-9360noQhHtg" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="hover:text-orange-400 transition">
           <i class="fa-brands fa-tiktok text-base"></i>
         </a>
       </div>
@@ -148,10 +148,11 @@
     <div>
       <h3 class="text-white font-semibold mb-3 text-sm uppercase tracking-wide">Quick Links</h3>
       <ul class="space-y-2 text-sm">
-        <li><a href="<?php echo home_url('/'); ?>" class="hover:text-orange-400 transition">Home</a></li>
-        <li><a href="<?php echo home_url('/study-in-japan'); ?>" class="hover:text-orange-400 transition">Study In Japan</a></li>
-        <li><a href="<?php echo home_url('/about'); ?>" class="hover:text-orange-400 transition">About</a></li>
-        <li><a href="<?php echo home_url('/contact'); ?>" class="hover:text-orange-400 transition">Contact</a></li>
+        <li><a href="<?php echo esc_url( home_url( '/education/' ) ); ?>" class="hover:text-orange-400 transition">Home</a></li>
+        <li><a href="<?php echo esc_url( home_url( '/about/' ) ); ?>" class="hover:text-orange-400 transition">About</a></li>
+        <li><a href="<?php echo esc_url( home_url( '/language-schools-in-japan/' ) ); ?>" class="hover:text-orange-400 transition">Language Schools in Japan</a></li>
+        <li><a href="<?php echo esc_url( home_url( '/universities-in-japan/' ) ); ?>" class="hover:text-orange-400 transition">Universities in Japan</a></li>
+        <li><a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>" class="hover:text-orange-400 transition">Contact</a></li>
       </ul>
     </div>
 

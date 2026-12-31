@@ -23,16 +23,34 @@ if ( empty( $classes ) ) {
 	return;
 }
 ?>
-<section id="language-classes" class="py-16 bg-white scroll-mt-24 border-b border-slate-100" aria-label="Japanese Language Classes">
+<style>
+	#language-classes {
+		font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+		-webkit-font-smoothing: antialiased;
+	}
+	#language-classes .kh-cls-card {
+		background: #ffffff;
+		border: 1px solid #e2e8f0;
+		border-radius: 18px;
+		box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+		transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+	}
+	#language-classes .kh-cls-card:hover {
+		transform: translateY(-3px);
+		border-color: rgba(236, 71, 36, 0.45);
+		box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+	}
+</style>
+<section id="language-classes" class="py-16 bg-slate-50/70 scroll-mt-24 border-b border-slate-100" aria-label="Japanese Language Classes">
 	<div class="max-w-7xl mx-auto px-6">
 		<div class="text-center max-w-2xl mx-auto mb-10">
-			<span class="inline-block text-xs font-bold uppercase tracking-widest text-[#EC4724] bg-orange-50 px-3 py-1 rounded-full">
+			<span class="inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-[#EC4724] bg-orange-50 border border-orange-100 px-3.5 py-1.5 rounded-full">
 				<?php echo esc_html( $edu_trust['lang_badge'] ); ?>
 			</span>
-			<h2 class="mt-3 text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+			<h2 class="mt-3 text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
 				<?php echo esc_html( $edu_trust['lang_heading'] ); ?>
 			</h2>
-			<p class="mt-2 text-gray-600 text-sm md:text-base leading-relaxed">
+			<p class="mt-2.5 text-slate-600 text-[15px] font-normal leading-relaxed">
 				<?php echo esc_html( $edu_trust['lang_subheading'] ); ?>
 			</p>
 			<div class="mt-5 flex items-center justify-center gap-2">
@@ -45,50 +63,54 @@ if ( empty( $classes ) ) {
 			</div>
 		</div>
 
-		<div id="khCourseTrack" class="flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4" style="scrollbar-width:none;-ms-overflow-style:none;">
+		<div id="khCourseTrack" class="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 pt-1" style="scrollbar-width:none;-ms-overflow-style:none;">
 			<?php foreach ( $classes as $cls ) :
+				$is_online    = false !== stripos( ( $cls['shift'] ?? '' ) . ' ' . ( $cls['status'] ?? '' ), 'online' );
 				$course_label = trim( ( $cls['level'] ?? '' ) . ' — ' . ( $cls['title'] ?? '' ), ' —' );
 				$course_msg   = sprintf(
-					'Hello Khakehashi! I would like to book a Free Demo Class for %s (Duration: %s, Shifts: %s). Please share the upcoming batch schedule.',
+					'Hello Khakehashi! I would like to book a Free Demo Class for %s (Duration: %s, Shift: %s). Please share seat availability.',
 					$course_label,
 					$cls['duration'] ?? 'Standard',
 					$cls['shift'] ?? 'Flexible'
 				);
 				?>
-				<div class="snap-start shrink-0 w-[84vw] sm:w-[310px] lg:w-[295px] flex flex-col justify-between bg-slate-50 rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-lg hover:border-[#EC4724]/50 transition-all duration-300">
+				<div class="kh-cls-card snap-start shrink-0 w-[82vw] sm:w-[290px] lg:w-[280px] flex flex-col justify-between p-6">
 					<div>
 						<div class="flex items-center justify-between gap-2 mb-4">
-							<span class="inline-block text-xs font-extrabold uppercase tracking-wider text-white bg-[#5F849A] px-3 py-1 rounded-lg">
+							<span class="inline-block text-[11px] font-bold uppercase tracking-wider text-white <?php echo $is_online ? 'bg-indigo-600' : 'bg-[#5F849A]'; ?> px-3 py-1 rounded-lg">
 								<?php echo esc_html( $cls['level'] ); ?>
 							</span>
 							<?php if ( ! empty( $cls['status'] ) ) : ?>
-								<span class="inline-block text-[11px] font-bold text-[#EC4724] bg-orange-100 px-2.5 py-1 rounded-full">
+								<span class="inline-block text-[11px] font-semibold <?php echo $is_online ? 'text-indigo-700 bg-indigo-50' : 'text-[#EC4724] bg-orange-50'; ?> px-2.5 py-1 rounded-full">
 									<?php echo esc_html( $cls['status'] ); ?>
 								</span>
 							<?php endif; ?>
 						</div>
 
-						<h3 class="text-lg font-bold text-gray-900 leading-snug">
-							<?php echo esc_html( $cls['title'] ); ?>
-						</h3>
+						<div class="flex items-center gap-2 text-slate-900">
+							<i class="fa-regular fa-clock text-[#EC4724] text-base shrink-0" aria-hidden="true"></i>
+							<h3 class="text-[20px] font-extrabold tracking-tight leading-tight">
+								<?php echo esc_html( $cls['title'] ); ?>
+							</h3>
+						</div>
 
-						<div class="mt-4 space-y-2 text-sm text-gray-700">
-							<?php if ( ! empty( $cls['duration'] ) ) : ?>
-								<div class="flex items-center gap-2">
-									<i class="fa-regular fa-clock text-[#EC4724] w-4 text-center" aria-hidden="true"></i>
-									<span><strong>Duration:</strong> <?php echo esc_html( $cls['duration'] ); ?></span>
-								</div>
-							<?php endif; ?>
+						<div class="mt-3.5 space-y-2 text-[13.5px] font-medium text-slate-700">
 							<?php if ( ! empty( $cls['shift'] ) ) : ?>
 								<div class="flex items-center gap-2">
-									<i class="fa-regular fa-calendar text-[#5F849A] w-4 text-center" aria-hidden="true"></i>
-									<span><strong>Shifts:</strong> <?php echo esc_html( $cls['shift'] ); ?></span>
+									<i class="fa-solid <?php echo $is_online ? 'fa-laptop text-indigo-600' : 'fa-chalkboard-user text-[#5F849A]'; ?> w-4 text-center text-xs" aria-hidden="true"></i>
+									<span><?php echo esc_html( $cls['shift'] ); ?></span>
+								</div>
+							<?php endif; ?>
+							<?php if ( ! empty( $cls['duration'] ) ) : ?>
+								<div class="flex items-center gap-2">
+									<i class="fa-regular fa-calendar text-slate-400 w-4 text-center text-xs" aria-hidden="true"></i>
+									<span>Duration: <strong class="font-semibold text-slate-900"><?php echo esc_html( $cls['duration'] ); ?></strong></span>
 								</div>
 							<?php endif; ?>
 						</div>
 
 						<?php if ( ! empty( $cls['highlights'] ) ) : ?>
-							<p class="mt-4 text-xs md:text-sm text-gray-600 leading-relaxed border-t border-slate-200 pt-3">
+							<p class="mt-4 text-[13px] font-normal text-slate-600 leading-[1.6] border-t border-slate-100 pt-3.5">
 								<?php echo esc_html( $cls['highlights'] ); ?>
 							</p>
 						<?php endif; ?>
@@ -96,7 +118,7 @@ if ( empty( $classes ) ) {
 
 					<div class="mt-5">
 						<button type="button"
-							class="kh-demo-wa-trigger w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#EC4724] text-white text-sm font-bold hover:bg-[#d96910] transition cursor-pointer"
+							class="kh-demo-wa-trigger w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#EC4724] text-white text-[13.5px] font-bold tracking-wide hover:bg-[#d96910] transition cursor-pointer shadow-sm"
 							data-course="<?php echo esc_attr( $course_label ); ?>"
 							data-msg="<?php echo esc_attr( $course_msg ); ?>">
 							<i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>

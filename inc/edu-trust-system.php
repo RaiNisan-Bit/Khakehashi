@@ -87,43 +87,59 @@ function kh_get_edu_trust_defaults() {
 			array( 'name' => 'October Intake', 'type' => 'upcoming', 'status' => 'Popular Intake',  'deadline' => 'Apply Apr – May', 'note' => 'Second largest intake with wide school availability across Japan.' ),
 			array( 'name' => 'January Intake', 'type' => 'upcoming', 'status' => 'Fast Track',      'deadline' => 'Apply Jul – Aug', 'note' => 'Best for students already holding JLPT N5/N4 level.' ),
 		),
-		'lang_badge'            => 'JLPT • NAT-TEST • JFT-Basic',
+		'lang_badge'            => 'JLPT N5 • JLPT N4 • PHYSICAL & ONLINE',
 		'lang_heading'          => 'Japanese Language Classes in Kathmandu',
-		'lang_subheading'       => 'Structured batches taught by JLPT N1/N2 certified instructors with weekly mock tests, interview prep, and free career counseling.',
-		'lang_intake_note'      => 'New Morning, Day & Evening batches start every Sunday — Free 2-day demo class available.',
+		'lang_subheading'       => 'Structured physical and online batches taught by experienced instructors with weekly mock tests, interview prep, and free counseling.',
+		'lang_intake_note'      => 'Morning physical batches (6:00–10:00 AM), Day batches (11:00 AM–12:00 PM), and Evening N4 Online batch (5:00–6:00 PM) — Free 2-day demo class available.',
 		'lang_cta_text'         => 'Book Free Demo Class',
 		'lang_classes'          => array(
 			array(
-				'level'      => 'JLPT N5 / NAT 5Q',
-				'title'      => 'Beginner Japanese Foundation',
+				'level'      => 'JLPT N5',
+				'title'      => '6:00 – 7:00 AM',
 				'duration'   => '3 Months',
-				'shift'      => 'Morning / Day / Evening',
+				'shift'      => 'Early Morning • Physical',
 				'status'     => 'Admissions Open',
-				'highlights' => 'Hiragana, Katakana, 100+ Kanji, daily conversation & Student Visa interview basics.',
+				'highlights' => 'Beginner Japanese foundation — Hiragana, Katakana, basic Kanji & daily conversation.',
 			),
 			array(
-				'level'      => 'JLPT N4 / JFT-Basic',
-				'title'      => 'Elementary & SSW Readiness',
+				'level'      => 'JLPT N4',
+				'title'      => '7:00 – 8:00 AM',
 				'duration'   => '3–4 Months',
-				'shift'      => 'Morning / Day / Evening',
-				'status'     => 'Most Popular',
-				'highlights' => 'JFT-Basic A2 & SSW exam focus, listening drills, grammar mastery & mock CBT tests.',
+				'shift'      => 'Morning • Physical',
+				'status'     => 'Admissions Open',
+				'highlights' => 'Elementary JLPT N4 grammar, reading comprehension, listening drills & mock tests.',
 			),
 			array(
-				'level'      => 'JLPT N3',
-				'title'      => 'Intermediate Bridge Course',
-				'duration'   => '4–6 Months',
-				'shift'      => 'Morning / Evening',
-				'status'     => 'Limited Seats',
-				'highlights' => 'Academic reading, workplace Keigo, Senmon Gakkou & university admission prep.',
+				'level'      => 'JLPT N5 & N4',
+				'title'      => '8:00 – 9:00 AM',
+				'duration'   => '3–4 Months',
+				'shift'      => 'Morning • Physical',
+				'status'     => 'Popular Slot',
+				'highlights' => 'Separate N5 and N4 classrooms running in parallel with guided visa interview practice.',
 			),
 			array(
-				'level'      => 'SSW / Skill Test',
-				'title'      => 'SSW Sector & Interview Prep',
-				'duration'   => '6–8 Weeks',
-				'shift'      => 'Day / Evening',
-				'status'     => 'Fast Track',
-				'highlights' => 'Caregiving, Food Service, Hospitality & Agriculture exam prep with Japanese employer mock interviews.',
+				'level'      => 'JLPT N5',
+				'title'      => '9:00 – 10:00 AM',
+				'duration'   => '3 Months',
+				'shift'      => 'Late Morning • Physical',
+				'status'     => 'Admissions Open',
+				'highlights' => 'Ideal morning batch for college students starting Japanese from scratch.',
+			),
+			array(
+				'level'      => 'JLPT N5',
+				'title'      => '11:00 AM – 12:00 PM',
+				'duration'   => '3 Months',
+				'shift'      => 'Day • 2 Physical Classes',
+				'status'     => '2 Batches Open',
+				'highlights' => 'Two dedicated N5 day classes with small group attention and weekly progress tests.',
+			),
+			array(
+				'level'      => 'JLPT N4',
+				'title'      => '5:00 – 6:00 PM',
+				'duration'   => '3–4 Months',
+				'shift'      => 'Evening • Live Online',
+				'status'     => 'Online Class',
+				'highlights' => 'Interactive live online N4 class for working students and learners outside Kathmandu.',
 			),
 		),
 	);
@@ -681,6 +697,111 @@ function kh_save_edu_partner_metabox( $post_id ) {
 add_action( 'save_post_edu_partner', 'kh_save_edu_partner_metabox' );
 
 /* ============================================================================
+ * 4B. EDUCATION TESTIMONIAL (`testimonial`) — CLEAN NATIVE METABOX (NO ACF NEEDED)
+ * ============================================================================ */
+
+function kh_add_edu_testimonial_metabox() {
+	add_meta_box(
+		'kh_edu_testimonial_meta',
+		'Student Testimonial Details',
+		'kh_render_edu_testimonial_metabox',
+		'testimonial',
+		'normal',
+		'high'
+	);
+}
+add_action( 'add_meta_boxes', 'kh_add_edu_testimonial_metabox' );
+
+function kh_render_edu_testimonial_metabox( $post ) {
+	wp_nonce_field( 'kh_edu_testimonial_save', 'kh_edu_testimonial_nonce' );
+	$uni   = get_post_meta( $post->ID, 'student_university', true );
+	if ( '' === $uni ) {
+		$uni = get_post_meta( $post->ID, 'university', true );
+	}
+	$quote = get_post_meta( $post->ID, 'testimonial_text', true );
+	if ( '' === $quote && ! empty( $post->post_content ) ) {
+		$quote = wp_strip_all_tags( $post->post_content );
+	}
+	?>
+	<p style="margin:0 0 12px;padding:10px 14px;background:#f0f6fc;border-left:4px solid #2271b1;border-radius:4px;font-size:13px;">
+		<strong>Quick Guide:</strong> Type the <strong>Student Name</strong> in the Title box above, fill in their School/University and Quote below, upload the <strong>Student Photo</strong> under <strong>Featured Image</strong> (right sidebar), and click <strong>Publish</strong>.
+	</p>
+	<table class="form-table">
+		<tr>
+			<th><label for="kh_et_university">School / University in Japan</label></th>
+			<td>
+				<input type="text" id="kh_et_university" name="kh_et_university" value="<?php echo esc_attr( $uni ); ?>" class="large-text" placeholder="e.g. Asuka Japanese Language School, Tokyo / APU, Beppu" />
+			</td>
+		</tr>
+		<tr>
+			<th><label for="kh_et_quote">Student Testimonial / Quote</label></th>
+			<td>
+				<textarea id="kh_et_quote" name="kh_et_quote" rows="5" style="width:100%;" placeholder="Write what the student said about studying in Japan with Khakehashi..."><?php echo esc_textarea( $quote ); ?></textarea>
+			</td>
+		</tr>
+	</table>
+	<?php
+}
+
+function kh_save_edu_testimonial_metabox( $post_id ) {
+	if ( ! isset( $_POST['kh_edu_testimonial_nonce'] ) || ! wp_verify_nonce( wp_unslash( $_POST['kh_edu_testimonial_nonce'] ), 'kh_edu_testimonial_save' ) ) {
+		return;
+	}
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
+	}
+	$uni   = isset( $_POST['kh_et_university'] ) ? sanitize_text_field( wp_unslash( $_POST['kh_et_university'] ) ) : '';
+	$quote = isset( $_POST['kh_et_quote'] ) ? sanitize_textarea_field( wp_unslash( $_POST['kh_et_quote'] ) ) : '';
+	update_post_meta( $post_id, 'student_university', $uni );
+	update_post_meta( $post_id, 'testimonial_text', $quote );
+}
+add_action( 'save_post_testimonial', 'kh_save_edu_testimonial_metabox' );
+
+function kh_edu_testimonial_title_placeholder( $placeholder, $post ) {
+	if ( $post && 'testimonial' === $post->post_type ) {
+		return 'Enter Student Name (e.g. Suman Gurung)';
+	}
+	return $placeholder;
+}
+add_filter( 'enter_title_here', 'kh_edu_testimonial_title_placeholder', 10, 2 );
+
+function kh_edu_testimonial_admin_columns( $columns ) {
+	return array(
+		'cb'          => $columns['cb'],
+		'kh_et_photo' => 'Photo',
+		'title'       => 'Student Name',
+		'kh_et_uni'   => 'School / University',
+		'kh_et_quote' => 'Testimonial Preview',
+		'date'        => $columns['date'],
+	);
+}
+add_filter( 'manage_testimonial_posts_columns', 'kh_edu_testimonial_admin_columns' );
+
+function kh_edu_testimonial_admin_column_content( $column, $post_id ) {
+	if ( 'kh_et_photo' === $column ) {
+		$thumb = get_the_post_thumbnail_url( $post_id, 'thumbnail' );
+		if ( $thumb ) {
+			echo '<img src="' . esc_url( $thumb ) . '" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:50%;border:1px solid #dcdcde;" />';
+		} else {
+			echo '<span style="color:#888;">No photo</span>';
+		}
+	} elseif ( 'kh_et_uni' === $column ) {
+		$uni = get_post_meta( $post_id, 'student_university', true ) ?: get_post_meta( $post_id, 'university', true );
+		echo esc_html( $uni ?: '—' );
+	} elseif ( 'kh_et_quote' === $column ) {
+		$q = get_post_meta( $post_id, 'testimonial_text', true );
+		if ( '' === $q ) {
+			$q = wp_strip_all_tags( get_post_field( 'post_content', $post_id ) );
+		}
+		echo esc_html( wp_trim_words( $q, 14, '...' ) );
+	}
+}
+add_action( 'manage_testimonial_posts_custom_column', 'kh_edu_testimonial_admin_column_content', 10, 2 );
+
+/* ============================================================================
  * 5. ADMIN SETTINGS PAGE (`Edu Trust & Classes`)
  * ============================================================================ */
 
@@ -854,17 +975,20 @@ function kh_render_edu_trust_page() {
 			</div>
 
 			<div id="et-classes" class="kh-et-panel" style="display:none;background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:18px 22px;">
+				<p style="margin:0 0 12px;padding:10px 14px;background:#f0f6fc;border-left:4px solid #2271b1;border-radius:4px;font-size:13px;">
+					<strong>How to update:</strong> Change any class title, timing, or description below and click <strong>Save Education Settings</strong> at the bottom. Updates show immediately on the Education homepage.
+				</p>
 				<table class="form-table">
-					<tr><th>Badge</th><td><input type="text" name="kh_edu_trust_settings[lang_badge]" value="<?php echo esc_attr( $s['lang_badge'] ); ?>" style="width:100%;" /></td></tr>
-					<tr><th>Heading</th><td><input type="text" name="kh_edu_trust_settings[lang_heading]" value="<?php echo esc_attr( $s['lang_heading'] ); ?>" style="width:100%;" /></td></tr>
-					<tr><th>Subheading</th><td><textarea name="kh_edu_trust_settings[lang_subheading]" rows="2" style="width:100%;"><?php echo esc_textarea( $s['lang_subheading'] ); ?></textarea></td></tr>
-					<tr><th>Next Intake Note</th><td><input type="text" name="kh_edu_trust_settings[lang_intake_note]" value="<?php echo esc_attr( $s['lang_intake_note'] ); ?>" style="width:100%;" /></td></tr>
-					<tr><th>CTA Button Label</th><td><input type="text" name="kh_edu_trust_settings[lang_cta_text]" value="<?php echo esc_attr( $s['lang_cta_text'] ); ?>" class="regular-text" /></td></tr>
+					<tr><th>Top Label (Badge)</th><td><input type="text" name="kh_edu_trust_settings[lang_badge]" value="<?php echo esc_attr( $s['lang_badge'] ); ?>" style="width:100%;" /></td></tr>
+					<tr><th>Section Heading</th><td><input type="text" name="kh_edu_trust_settings[lang_heading]" value="<?php echo esc_attr( $s['lang_heading'] ); ?>" style="width:100%;" /></td></tr>
+					<tr><th>Short Intro</th><td><textarea name="kh_edu_trust_settings[lang_subheading]" rows="2" style="width:100%;"><?php echo esc_textarea( $s['lang_subheading'] ); ?></textarea></td></tr>
+					<tr><th>Bottom Schedule Banner</th><td><input type="text" name="kh_edu_trust_settings[lang_intake_note]" value="<?php echo esc_attr( $s['lang_intake_note'] ); ?>" style="width:100%;" /></td></tr>
+					<tr><th>Button Text</th><td><input type="text" name="kh_edu_trust_settings[lang_cta_text]" value="<?php echo esc_attr( $s['lang_cta_text'] ); ?>" class="regular-text" /></td></tr>
 				</table>
 				<hr>
 				<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-					<h3 style="margin:0;">Language Courses / Batches (Add / Remove Unlimited)</h3>
-					<button type="button" class="button button-secondary" id="kh-add-class-row">+ Add Course / Batch</button>
+					<h3 style="margin:0;">Class Batches &amp; Timings</h3>
+					<button type="button" class="button button-secondary" id="kh-add-class-row">+ Add New Class / Batch</button>
 				</div>
 				<div id="kh-class-rows"></div>
 				<input type="hidden" name="kh_edu_trust_settings[lang_classes_json]" id="kh-lang-classes-json" value="<?php echo esc_attr( wp_json_encode( $s['lang_classes'] ) ); ?>" />
@@ -912,20 +1036,20 @@ function kh_render_edu_trust_page() {
 				var card = document.createElement('div');
 				card.style.cssText = 'border:1px solid #dcdcde;border-radius:6px;padding:12px 14px;margin-bottom:12px;background:#f9f9fb;';
 				card.innerHTML =
-					'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-						'<strong>Course #' + (idx+1) + '</strong>' +
+					'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+						'<strong style="font-size:14px;">Class #' + (idx+1) + (item.level ? ' — ' + esc(item.level) : '') + '</strong>' +
 						'<button type="button" class="button-link-delete kh-del-class" data-idx="'+idx+'">Remove</button>' +
 					'</div>' +
-					'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">' +
-						'<input type="text" placeholder="Level (e.g. JLPT N5)" value="'+esc(item.level)+'" data-k="level" data-idx="'+idx+'" />' +
-						'<input type="text" placeholder="Course Title" value="'+esc(item.title)+'" data-k="title" data-idx="'+idx+'" />' +
-						'<input type="text" placeholder="Status Badge (e.g. Admissions Open)" value="'+esc(item.status)+'" data-k="status" data-idx="'+idx+'" />' +
+					'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;">' +
+						'<label style="display:block;font-size:12px;font-weight:600;color:#334155;">Level<input type="text" style="width:100%;margin-top:3px;" placeholder="e.g. JLPT N5" value="'+esc(item.level)+'" data-k="level" data-idx="'+idx+'" /></label>' +
+						'<label style="display:block;font-size:12px;font-weight:600;color:#334155;">Class Name<input type="text" style="width:100%;margin-top:3px;" placeholder="e.g. Beginner Japanese (N5)" value="'+esc(item.title)+'" data-k="title" data-idx="'+idx+'" /></label>' +
+						'<label style="display:block;font-size:12px;font-weight:600;color:#334155;">Status Tag<input type="text" style="width:100%;margin-top:3px;" placeholder="e.g. Admissions Open / Online Batch" value="'+esc(item.status)+'" data-k="status" data-idx="'+idx+'" /></label>' +
 					'</div>' +
-					'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">' +
-						'<input type="text" placeholder="Duration (e.g. 3 Months)" value="'+esc(item.duration)+'" data-k="duration" data-idx="'+idx+'" />' +
-						'<input type="text" placeholder="Shift (e.g. Morning / Day / Evening)" value="'+esc(item.shift)+'" data-k="shift" data-idx="'+idx+'" />' +
+					'<div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-bottom:10px;">' +
+						'<label style="display:block;font-size:12px;font-weight:600;color:#334155;">Duration<input type="text" style="width:100%;margin-top:3px;" placeholder="e.g. 3 Months" value="'+esc(item.duration)+'" data-k="duration" data-idx="'+idx+'" /></label>' +
+						'<label style="display:block;font-size:12px;font-weight:600;color:#334155;">Class Timings / Shifts<input type="text" style="width:100%;margin-top:3px;" placeholder="e.g. 6–7 AM · 8–9 AM (Physical)" value="'+esc(item.shift)+'" data-k="shift" data-idx="'+idx+'" /></label>' +
 					'</div>' +
-					'<textarea rows="2" style="width:100%;" placeholder="Highlights / What students learn" data-k="highlights" data-idx="'+idx+'">'+esc(item.highlights)+'</textarea>';
+					'<label style="display:block;font-size:12px;font-weight:600;color:#334155;">Short Description<textarea rows="2" style="width:100%;margin-top:3px;" placeholder="What students will learn in this class..." data-k="highlights" data-idx="'+idx+'">'+esc(item.highlights)+'</textarea></label>';
 				rowsWrap.appendChild(card);
 			});
 			syncJson();

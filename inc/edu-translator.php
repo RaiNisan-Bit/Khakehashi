@@ -26,46 +26,346 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 1. SETTINGS DEFAULTS, GETTER, SANITIZER & MEDIA OVERRIDES
  * ============================================================================ */
 
+function kh_get_maingate_curated_phrases() {
+	$cur_year = gmdate( 'Y' );
+	return array(
+		// Navbar & Brand
+		array( 'en' => 'Khakehashi Group', 'ja' => 'カケハシグループ' ),
+		array( 'en' => 'Nepal × Japan Bridge', 'ja' => 'ネパール × 日本の架け橋' ),
+		// Home Hero & Eyebrow
+		array( 'en' => 'Kathmandu', 'ja' => 'カトマンズ' ),
+		array( 'en' => 'Tokyo', 'ja' => '東京' ),
+		array( 'en' => 'Kathmandu 27°N', 'ja' => 'カトマンズ 北緯27°' ),
+		array( 'en' => 'Tokyo 35°N', 'ja' => '東京 北緯35°' ),
+		array( 'en' => 'Nepal × Japan Corporate Hub', 'ja' => 'ネパール × 日本 総合拠点' ),
+		array( 'en' => 'Your Trusted Gateway Between Nepal & Japan', 'ja' => 'ネパールと日本を結ぶ信頼のゲートウェイ' ),
+		array(
+			'en' => 'Choose your dedicated portal below — connecting students, schools, and skilled professionals with verified Japanese opportunities.',
+			'ja' => '学生・学校・専門人材を日本の確かな機会へつなぐ専用ポータルを以下からお選びください。',
+		),
+		array( 'en' => 'Select Your Specialized Portal', 'ja' => '専門ポータルを選択' ),
+		array(
+			'en' => 'Navigate directly to our dedicated Japan Education Consultancy, Educational Tours, or SSW Talent Preparation platforms below.',
+			'ja' => '日本留学コンサルティング、教育ツアー、SSW（特定技能）人材育成の各専門プラットフォームへ直接アクセスできます。',
+		),
+		// Home Card 1: Education
+		array( 'en' => 'Language & Visa Consultancy', 'ja' => '日本語教育・ビザ支援' ),
+		array( 'en' => 'Khakehashi Education', 'ja' => 'カケハシ教育' ),
+		array( 'en' => 'Study in Japan from Nepal', 'ja' => 'ネパールから日本への留学' ),
+		array(
+			'en' => 'Structured Japanese language classes (JLPT N5 & N4), partner language schools & universities in Japan, COE documentation, and end-to-end student visa guidance.',
+			'ja' => '体系的な日本語講座（JLPT N5・N4）、日本の提携日本語学校・大学への進学、在留資格認定証明書（COE）書類作成から留学ビザ申請まで一貫してサポートします。',
+		),
+		array( 'en' => 'JLPT N5/N4 · Top Japan Univs · COE Visa', 'ja' => 'JLPT N5/N4 · 日本の名門大学 · COEビザ' ),
+		array( 'en' => 'JLPT N5 & N4', 'ja' => 'JLPT N5・N4' ),
+		array( 'en' => 'COE & Visas', 'ja' => 'COE・ビザ支援' ),
+		array( 'en' => 'Japan Schools', 'ja' => '日本の提携校' ),
+		array( 'en' => 'Access Education Portal', 'ja' => '教育ポータルへ' ),
+		// Home Card 2: Educational Tours
+		array( 'en' => 'Khakehashi Educational Tours', 'ja' => 'カケハシ教育ツアー' ),
+		array( 'en' => 'Structured Japan Tours for Schools & Colleges', 'ja' => '学校・大学向け日本教育ツアー' ),
+		array(
+			'en' => 'Curriculum-aligned educational tours to Japan for Grades 8–12 schools and colleges — with vetted accommodation, Japan-based coordinators, and 24/7 student safety support.',
+			'ja' => '中高生（8〜12年生）および大学生向けに、厳選された宿泊施設、日本現地コーディネーター、24時間体制の安全サポートを備えたカリキュラム連動型の日本教育ツアーを提供します。',
+		),
+		array( 'en' => 'Grades 8–12 · 24/7 Japan Coordinators', 'ja' => '8〜12年生対象 · 24時間日本現地スタッフ' ),
+		array( 'en' => 'Grades 8–12', 'ja' => '8〜12年生対象' ),
+		array( 'en' => 'Japan Coordinators', 'ja' => '日本現地スタッフ' ),
+		array( 'en' => '24/7 Safety', 'ja' => '24時間安全体制' ),
+		array( 'en' => 'Access Tours Portal', 'ja' => 'ツアーポータルへ' ),
+		// Home Card 3: SSW
+		array( 'en' => 'Nepal × Japan · SSW', 'ja' => 'ネパール × 日本 · SSW' ),
+		array( 'en' => 'Khakehashi SSW', 'ja' => 'カケハシSSW' ),
+		array( 'en' => 'Preparing people. Bridging futures.', 'ja' => '人材を育て、未来をつなぐ。' ),
+		array(
+			'en' => 'We prepare aspiring Nepali professionals for Japan through Japanese language education, sector-specific skills-test preparation and workplace orientation — in partnership with Sylvia Manpower.',
+			'ja' => 'Sylvia Manpowerとの提携のもと、日本語教育・分野別技能試験対策・職場オリエンテーションを通じて、日本で活躍を目指すネパール人人材の育成を行っています。',
+		),
+		array( 'en' => 'Language · Skills Test · Sylvia Manpower', 'ja' => '日本語教育 · 技能試験 · Sylvia Manpower' ),
+		array( 'en' => 'Skills Prep', 'ja' => '技能試験対策' ),
+		array( 'en' => 'Orientation', 'ja' => '職場研修' ),
+		array( 'en' => 'Sylvia Manpower', 'ja' => 'Sylvia Manpower' ),
+		array( 'en' => 'Access SSW Portal', 'ja' => 'SSWポータルへ' ),
+		// Home Trust Strip
+		array( 'en' => 'Dedicated teams across Kathmandu and Japan.', 'ja' => 'カトマンズと日本に専任チームを配置。' ),
+		array( 'en' => '3 Specialized Divisions', 'ja' => '3つの専門事業部門' ),
+		array( 'en' => 'Education, School Tours, and SSW Preparation.', 'ja' => '日本留学・教育ツアー・SSW人材育成。' ),
+		array( 'en' => 'Transparent & People-First', 'ja' => '透明性と人中心の支援' ),
+		array( 'en' => 'Structured guidance from Bagbazar HQ to Japan.', 'ja' => 'バグバザール本社から日本まで一貫した丁寧な案内。' ),
+		// About Page
+		array( 'en' => 'About Khakehashi Group', 'ja' => 'カケハシグループについて' ),
+		array( 'en' => 'A Bridge Built on Trust Between Nepal & Japan', 'ja' => 'ネパールと日本を信頼で結ぶ架け橋' ),
+		array( 'en' => '“Khakehashi” means', 'ja' => '「かけはし」は日本語で' ),
+		array( 'en' => 'connecting bridge', 'ja' => 'つなぐ架け橋' ),
+		array(
+			'en' => 'in Japanese. Born from lived experience across both countries, Khakehashi Group unites three specialized divisions serving students, schools, and aspiring professionals.',
+			'ja' => 'を意味します。両国での実体験から生まれたカケハシグループは、学生・学校・専門人材を支える3つの専門部門を統合しています。',
+		),
+		array(
+			'en' => 'in Japanese. Founded by a dedicated team with deep personal and professional ties to both Nepal and Japan, Khakehashi Group unites three specialized divisions serving students, schools, and aspiring professionals.',
+			'ja' => 'を意味します。ネパールと日本の双方に深い縁を持つ専任チームによって設立されたカケハシグループは、学生・学校・専門人材を支える3つの専門部門を統合しています。',
+		),
+		// About: Origin Story & Metrics
+		array( 'en' => 'Our Origin Story', 'ja' => '私たちの原点' ),
+		array( 'en' => 'Why Khakehashi Exists', 'ja' => 'カケハシが存在する理由' ),
+		array(
+			'en' => '“Khakehashi” means connecting bridge in Japanese — built as a living bridge of trust, transparency, and shared purpose between Nepal and Japan.',
+			'ja' => '「かけはし」は日本語で「架け橋」を意味し、ネパールと日本を結ぶ信頼・透明性・共通の志の生きた架け橋として設立されました。',
+		),
+		array(
+			'en' => 'Born from four passionate founders who experienced both the quiet strength of Japanese craftsmanship and the warmth of Nepali community life, Khakehashi Group began with a clear conviction: every student, school group, and working professional deserves honest guidance, structured preparation, and reliable on-ground care across borders.',
+			'ja' => '日本のものづくりの静かな力強さとネパールの温かいコミュニティの双方を経験した4人の情熱ある創設者から生まれたカケハシグループは、「すべての学生・学校団体・専門人材は、国境を越えて誠実な案内、体系的な準備、そして確かな現地サポートを受ける権利がある」という信念から始まりました。',
+		),
+		array( 'en' => 'Nepal 27°N / 85°E', 'ja' => 'ネパール 北緯27° / 東経85°' ),
+		array( 'en' => 'Japan 35°N / 139°E', 'ja' => '日本 北緯35° / 東経139°' ),
+		array( 'en' => 'Kathmandu HQ ↔ Japan Hubs', 'ja' => 'カトマンズ本社 ↔ 日本拠点' ),
+		array( 'en' => 'Bagbazar, Tokyo, Kyoto & Osaka', 'ja' => 'バグバザール・東京・京都・大阪' ),
+		array( 'en' => 'Living Bridge', 'ja' => '生きた架け橋' ),
+		array( 'en' => 'Specialized Divisions', 'ja' => '専門事業部門' ),
+		array( 'en' => 'Education, Educational Tours & SSW', 'ja' => '留学・教育ツアー・SSW' ),
+		array( 'en' => 'Student & Travel Journeys', 'ja' => '留学・教育渡航実績' ),
+		array( 'en' => 'Guided across Nepal & Japan', 'ja' => 'ネパール・日本間での支援実績' ),
+		array( 'en' => 'COE Success Rate', 'ja' => 'COE交付率' ),
+		array( 'en' => 'Disciplined documentation & filing', 'ja' => '厳格な書類審査と申請管理' ),
+		array( 'en' => 'Kathmandu & Japan On-Ground Teams', 'ja' => 'カトマンズ・日本現地チーム' ),
+		array( 'en' => 'Bilingual coordinators in both countries', 'ja' => '両国にバイリンガルスタッフ常駐' ),
+		// About: 3 Division Pillars
+		array( 'en' => 'Education Division', 'ja' => '教育事業部' ),
+		array( 'en' => 'Education Consultancy', 'ja' => '留学コンサルティング' ),
+		array(
+			'en' => 'JLPT N5 & N4 physical and online classes in Kathmandu, direct partnerships with top Japan universities and language schools (Waseda, Sophia, Tsukuba, KUAS, ICU, APU, TIU, GLOBIS, Asuka, Mizobe & more), and end-to-end COE & visa guidance.',
+			'ja' => 'カトマンズでのJLPT N5・N4対面／オンライン講座、日本の名門大学・日本語学校（早稲田、上智、筑波、京都先端科学、ICU、APU、TIU、GLOBIS、飛鳥、溝部など）との直接提携、そしてCOE・ビザ申請まで一貫して支援します。',
+		),
+		array( 'en' => 'JLPT N5 & N4 physical & online classes', 'ja' => 'JLPT N5・N4 対面・オンライン講座' ),
+		array( 'en' => 'Waseda, Sophia, Tsukuba, KUAS & partner schools', 'ja' => '早稲田・上智・筑波・KUAS等 提携校多数' ),
+		array( 'en' => 'End-to-end COE & student visa guidance', 'ja' => 'COE取得から学生ビザまで一貫支援' ),
+		array(
+			'en' => 'Structured JLPT N5 & N4 classes in Kathmandu, direct partnerships with Japanese language schools and universities, and transparent COE & visa guidance.',
+			'ja' => 'カトマンズでの体系的なJLPT N5・N4講座、日本の日本語学校・大学との直接提携、透明性の高いCOE・ビザ申請支援を提供しています。',
+		),
+		array( 'en' => 'Visit Education Portal', 'ja' => '教育ポータルを見る' ),
+		array( 'en' => 'Tours Division', 'ja' => 'ツアー事業部' ),
+		array( 'en' => 'Schools & Colleges (Grades 8–12)', 'ja' => '中学・高校・大学（8〜12年生）' ),
+		array(
+			'en' => 'Safe, curriculum-aligned Japan journeys for Grades 8–12 schools and colleges beyond the classroom — combining vetted logistics, 24/7 Japan-based coordinators, and transparent parent communication.',
+			'ja' => '教室の外での学びを広げる、中学・高校・大学（8〜12年生）向けの安全なカリキュラム連動型日本研修。厳選された行程管理、24時間日本現地コーディネーター、保護者への透明な連絡体制を備えています。',
+		),
+		array( 'en' => 'Curriculum-aligned Grades 8–12 journeys', 'ja' => '8〜12年生向けカリキュラム連動研修' ),
+		array( 'en' => 'Vetted logistics & 24/7 Japan coordinators', 'ja' => '厳選手配と24時間日本現地サポート' ),
+		array( 'en' => 'Transparent parent & school updates', 'ja' => '保護者・学校への透明な随時連絡' ),
+		array(
+			'en' => 'Safe, curriculum-aligned Japan educational journeys designed for Nepali schools and colleges (Grades 8–12) with 24/7 Japan-based coordinators.',
+			'ja' => 'ネパールの学校・大学（8〜12年生）向けに設計された、日本現地コーディネーター24時間体制の安全なカリキュラム連動型教育ツアーです。',
+		),
+		array( 'en' => 'Visit Tours Portal', 'ja' => 'ツアーポータルを見る' ),
+		array( 'en' => 'SSW Division', 'ja' => 'SSW事業部' ),
+		array( 'en' => 'Khakehashi SSW Partnerships', 'ja' => 'カケハシSSWパートナーシップ' ),
+		array( 'en' => 'SSW Partnerships', 'ja' => 'SSWパートナーシップ' ),
+		array( 'en' => 'Preparing People. Bridging Futures.', 'ja' => '人材を育て、未来をつなぐ。' ),
+		array(
+			'en' => 'Japanese language education, sector-specific skills-test preparation, and workplace orientation in partnership with Sylvia Manpower — anchored in transparent preparation and responsible coordination.',
+			'ja' => 'Sylvia Manpowerとの提携のもと、透明性の高い事前準備と責任ある調整を軸に、日本語教育・分野別技能試験対策・職場オリエンテーションを実施しています。',
+		),
+		array( 'en' => 'Japanese language & skills-test readiness', 'ja' => '日本語教育・分野別技能試験対策' ),
+		array( 'en' => 'Workplace culture & career orientation', 'ja' => '職場文化・キャリアオリエンテーション' ),
+		array( 'en' => 'In partnership with Sylvia Manpower', 'ja' => 'Sylvia Manpowerとの公式提携' ),
+		array(
+			'en' => 'Preparing aspiring Nepali professionals for Japan through language education, sector-specific skills-test readiness, and workplace orientation in partnership with Sylvia Manpower.',
+			'ja' => 'Sylvia Manpowerとの提携により、日本語教育・分野別技能試験対策・職場オリエンテーションを通じて日本での就労を目指す人材を育成しています。',
+		),
+		array( 'en' => 'Visit SSW Portal', 'ja' => 'SSWポータルを見る' ),
+		// About: The Khakehashi Way (Mission, Vision & Philosophy)
+		array( 'en' => 'Mission, Vision & Philosophy', 'ja' => 'ミッション・ビジョン・理念' ),
+		array( 'en' => 'The Khakehashi Way', 'ja' => 'カケハシの流儀（The Khakehashi Way）' ),
+		array(
+			'en' => 'Shared principles uniting Education, Educational Tours, and SSW Partnerships across Kathmandu and Japan.',
+			'ja' => 'カトマンズと日本における教育・教育ツアー・SSWパートナーシップを結ぶ共通理念。',
+		),
+		array( 'en' => 'People first. Preparation always.', 'ja' => '人を中心に。準備を徹底して。' ),
+		array(
+			'en' => 'Every candidate and student begins with disciplined language mastery, workplace readiness, and honest expectations.',
+			'ja' => 'すべての学生・候補者は、着実な語学習得、職場適応準備、そして誠実な見通しのもとで一歩を踏み出します。',
+		),
+		array( 'en' => 'Beyond the classroom', 'ja' => '教室を越えた学び' ),
+		array(
+			'en' => 'Structured educational journeys immerse Nepali students in Japanese classrooms, STEM hubs, and living culture safely.',
+			'ja' => '体系的な教育研修を通じて、ネパールの学生が日本の教室・STEM拠点・生きた文化を安全に体験します。',
+		),
+		array( 'en' => 'Transparent, end-to-end guidance', 'ja' => '透明性の高い一貫サポート' ),
+		array(
+			'en' => 'From Bagbazar counseling to Japanese school tie-ups and COE filing, families receive clear milestones with zero guesswork.',
+			'ja' => 'バグバザールでの相談から日本の提携校選定・COE申請まで、曖昧さのない明確な節目をご家族へ共有します。',
+		),
+		array( 'en' => 'Our Mission', 'ja' => 'ミッション' ),
+		array( 'en' => 'Accessible, Ethical Japan Pathways', 'ja' => '開かれた誠実な日本への進路' ),
+		array(
+			'en' => 'Equip Nepali youth, schools, and professionals with verified language instruction, cultural fluency, and dependable placement support.',
+			'ja' => 'ネパールの若者・学校・専門人材に、確かな語学教育、文化理解、信頼できる進路・配属支援を提供します。',
+		),
+		array( 'en' => 'Our Vision', 'ja' => 'ビジョン' ),
+		array( 'en' => 'The Trusted Nepal ↔ Japan Bridge', 'ja' => '信頼されるネパール ↔ 日本の架け橋' ),
+		array(
+			'en' => 'Be the benchmark cross-border group connecting Nepal’s brightest talent and educational institutions with Japan’s future.',
+			'ja' => 'ネパールの優秀な人材・教育機関と日本の未来を結ぶ、国境を越えた信頼の基準となる企業グループを目指します。',
+		),
+		array( 'en' => 'Our Accountability', 'ja' => '責任体制' ),
+		array( 'en' => 'On-Ground Care in Both Nations', 'ja' => '両国での現地ケア体制' ),
+		array(
+			'en' => 'Coordinated teams in Bagbazar HQ and Japan ensure continuous supervision, partner responsiveness, and long-term student confidence.',
+			'ja' => 'バグバザール本社と日本拠点の連携チームが、継続的な見守り、提携先との迅速な対応、長期的な安心を支えます。',
+		),
+		array( 'en' => 'Kathmandu ↔ Japan Corporate Pillars', 'ja' => 'カトマンズ ↔ 日本 企業理念の柱' ),
+		array( 'en' => 'Built for Cross-Border Clarity & Care', 'ja' => '国境を越えた透明性と丁寧なサポートのために' ),
+		array(
+			'en' => 'Every division operates under shared standards of transparent documentation, bilingual guidance, and institutional accountability.',
+			'ja' => 'すべての事業部門が、透明な書類手続き・バイリンガル案内・組織的な説明責任という共通基準のもとで運営されています。',
+		),
+		array( 'en' => 'Binational Leadership', 'ja' => '二国間体制のリーダーシップ' ),
+		array(
+			'en' => 'Coordinated teams across Bagbazar, Kathmandu and partner hubs in Tokyo, Kyoto, and Osaka.',
+			'ja' => 'カトマンズ・バグバザールと東京・京都・大阪の提携拠点を結ぶ連携チーム体制。',
+		),
+		array( 'en' => 'Structured Pathways', 'ja' => '体系的な進路設計' ),
+		array(
+			'en' => 'Verified Japanese schools, curriculum-aligned student tours, and clear milestone checklists from day one.',
+			'ja' => '認定日本語学校、カリキュラム連動型ツアー、初日から明確な段階別チェックリスト。',
+		),
+		array( 'en' => 'People-First Partnerships', 'ja' => '人中心のパートナーシップ' ),
+		array(
+			'en' => 'In-depth cultural orientation and trusted SSW collaboration with Sylvia Manpower for lasting readiness.',
+			'ja' => '充実した文化オリエンテーションと、持続的な適応を支えるSylvia Manpowerとの信頼のSSW提携。',
+		),
+		array( 'en' => 'Institutional & Student Partnerships', 'ja' => '教育機関・法人・留学提携' ),
+		array( 'en' => 'Want to partner with Khakehashi Group?', 'ja' => 'カケハシグループとの提携をご検討ですか？' ),
+		array(
+			'en' => 'Reach our Kathmandu headquarters in Bagbazar for institutional partnerships, school tour proposals, or student counseling.',
+			'ja' => '教育機関との提携、学校ツアーのご提案、留学カウンセリングについては、カトマンズ・バグバザール本社までお問い合わせください。',
+		),
+		array( 'en' => 'Contact Headquarters', 'ja' => '本社へお問い合わせ' ),
+		array( 'en' => 'All Portals', 'ja' => '全ポータル一覧' ),
+		// Contact Page
+		array( 'en' => 'Kathmandu Headquarters', 'ja' => 'カトマンズ本社' ),
+		array( 'en' => 'Contact Khakehashi Group', 'ja' => 'カケハシグループへのお問い合わせ' ),
+		array(
+			'en' => 'Connect with our Kathmandu office or jump directly to our Education, Educational Tours, or SSW desks.',
+			'ja' => 'カトマンズ本社へのご連絡、または教育・教育ツアー・SSW各窓口へ直接アクセスできます。',
+		),
+		array( 'en' => 'Education Desk', 'ja' => '教育事業窓口' ),
+		array( 'en' => 'WhatsApp & Student Counseling', 'ja' => 'WhatsApp・留学カウンセリング' ),
+		array( 'en' => 'School & College Proposals', 'ja' => '学校・大学ツアーのご相談' ),
+		array( 'en' => 'Grades 8–12 Japan Itineraries', 'ja' => '8〜12年生向け日本研修日程' ),
+		array( 'en' => 'ssw.khakehashi.com', 'ja' => 'ssw.khakehashi.com' ),
+		array( 'en' => 'Sylvia Manpower SSW Portal', 'ja' => 'Sylvia Manpower SSWポータル' ),
+		array( 'en' => 'Corporate Inquiry', 'ja' => '法人・総合お問い合わせ' ),
+		array( 'en' => 'Send Us a Message', 'ja' => 'メッセージを送る' ),
+		array( 'en' => 'Full Name', 'ja' => 'お名前' ),
+		array( 'en' => 'Your Name', 'ja' => 'お名前を入力' ),
+		array( 'en' => 'Email Address', 'ja' => 'メールアドレス' ),
+		array( 'en' => 'you@example.com', 'ja' => 'you@example.com' ),
+		array( 'en' => 'Your Message', 'ja' => 'お問い合わせ内容' ),
+		array( 'en' => 'Send Message', 'ja' => '送信する' ),
+		array( 'en' => 'Head Office', 'ja' => '本社案内' ),
+		array( 'en' => 'Visit Our Bagbazar Office', 'ja' => 'バグバザール本社へのアクセス' ),
+		array( 'en' => 'Address', 'ja' => '所在地' ),
+		array( 'en' => 'Bagbazar Purple House 2nd Floor, Kathmandu, Nepal', 'ja' => 'ネパール・カトマンズ バグバザール パープルハウス2階' ),
+		array( 'en' => 'Phone / WhatsApp', 'ja' => '電話 / WhatsApp' ),
+		array( 'en' => 'Email', 'ja' => 'メール' ),
+		array( 'en' => 'Sun – Fri · 9:00 AM – 5:30 PM NPT', 'ja' => '日〜金 · 9:00 〜 17:30（ネパール時間）' ),
+		array( 'en' => 'Bagbazar, Kathmandu · Interactive Map', 'ja' => 'カトマンズ・バグバザール · インタラクティブ地図' ),
+		// Footer
+		array(
+			'en' => 'Connecting Nepal and Japan through trusted education consultancy, structured educational tours, and SSW talent preparation.',
+			'ja' => '信頼できる留学コンサルティング、体系的な教育ツアー、SSW人材育成を通じてネパールと日本をつなぎます。',
+		),
+		array( 'en' => 'Our Divisions', 'ja' => '事業部門' ),
+		array( 'en' => 'Group Pages & Office', 'ja' => 'グループ案内・本社' ),
+		array( 'en' => 'Contact & Kathmandu HQ', 'ja' => 'お問い合わせ・カトマンズ本社' ),
+		array( 'en' => 'Bagbazar Purple House 2nd Floor, Kathmandu · +977 976-8582326', 'ja' => 'カトマンズ・バグバザール パープルハウス2階 · +977 976-8582326' ),
+		array( 'en' => 'Education Socials', 'ja' => '教育公式SNS' ),
+		array( 'en' => 'Educational Tours Socials', 'ja' => '教育ツアー公式SNS' ),
+		array( 'en' => 'SSW Channels', 'ja' => 'SSW公式窓口' ),
+		array( 'en' => 'Instagram', 'ja' => 'Instagram' ),
+		array( 'en' => 'TikTok', 'ja' => 'TikTok' ),
+		array( 'en' => 'Facebook', 'ja' => 'Facebook' ),
+		array( 'en' => 'SSW Portal', 'ja' => 'SSWポータル' ),
+		array( 'en' => 'Education & SSW WhatsApp', 'ja' => '教育・SSW WhatsApp' ),
+		array( 'en' => 'Tours WhatsApp', 'ja' => 'ツアー WhatsApp' ),
+		array( 'en' => 'SSW Desk WhatsApp', 'ja' => 'SSW窓口 WhatsApp' ),
+		array( 'en' => 'Connect', 'ja' => '相談する' ),
+		array( 'en' => 'Close', 'ja' => '閉じる' ),
+		array( 'en' => '© ' . $cur_year . ' Khakehashi Group. All rights reserved.', 'ja' => '© ' . $cur_year . ' カケハシグループ. All rights reserved.' ),
+		array( 'en' => 'Back to Top', 'ja' => 'トップへ戻る' ),
+		array( 'en' => 'Back to top', 'ja' => 'トップへ戻る' ),
+	);
+}
+
+function kh_purge_stale_maingate_ja_cache() {
+	if ( get_option( 'kh_maingate_ja_cache_purged_v2' ) ) {
+		return;
+	}
+	$cache = get_option( 'kh_edu_ja_cache_v1', array() );
+	if ( is_array( $cache ) && ! empty( $cache ) ) {
+		$changed = false;
+		foreach ( kh_get_maingate_curated_phrases() as $row ) {
+			$en_raw  = (string) ( $row['en'] ?? '' );
+			$en_norm = trim( (string) preg_replace( '/\s+/u', ' ', $en_raw ) );
+			foreach ( array( md5( $en_raw ), md5( $en_norm ) ) as $h ) {
+				if ( isset( $cache[ $h ] ) ) {
+					unset( $cache[ $h ] );
+					$changed = true;
+				}
+			}
+		}
+		if ( $changed ) {
+			update_option( 'kh_edu_ja_cache_v1', $cache, false );
+		}
+	}
+	update_option( 'kh_maingate_ja_cache_purged_v2', '1', false );
+}
+add_action( 'init', 'kh_purge_stale_maingate_ja_cache', 25 );
+
 function kh_get_edu_translator_defaults() {
+	$base_phrases = array(
+		array( 'en' => 'Home', 'ja' => 'ホーム' ),
+		array( 'en' => 'Study in Japan', 'ja' => '日本留学' ),
+		array( 'en' => 'Work in Japan', 'ja' => '日本で働く' ),
+		array( 'en' => 'Services', 'ja' => 'サービス' ),
+		array( 'en' => 'Our Services', 'ja' => '私たちのサービス' ),
+		array( 'en' => 'Stories', 'ja' => '留学生の声' ),
+		array( 'en' => 'Student Stories', 'ja' => '留学生の声' ),
+		array( 'en' => 'About', 'ja' => '会社概要' ),
+		array( 'en' => 'Contact', 'ja' => 'お問い合わせ' ),
+		array( 'en' => 'Apply Now', 'ja' => '今すぐ申し込む' ),
+		array( 'en' => 'Book Free Demo Class', 'ja' => '無料体験レッスンを予約' ),
+		array( 'en' => 'Get Free Counseling', 'ja' => '無料カウンセリングを受ける' ),
+		array( 'en' => 'Japanese Language Classes in Kathmandu', 'ja' => 'カトマンズの日本語クラス' ),
+		array( 'en' => 'Upcoming Japan Intakes', 'ja' => '日本の入学時期' ),
+		array( 'en' => 'All Intakes', 'ja' => 'すべての入学時期' ),
+		array( 'en' => 'Open Now', 'ja' => '受付中' ),
+		array( 'en' => 'Upcoming', 'ja' => '次回募集' ),
+		array( 'en' => 'Study Destinations', 'ja' => '留学先の都市' ),
+		array( 'en' => 'Study in Japan vs Work in Japan', 'ja' => '日本留学 vs 日本就労の比較' ),
+		array( 'en' => 'Essential Document Checklist', 'ja' => '必要書類チェックリスト' ),
+		array( 'en' => 'Frequently Asked Questions', 'ja' => 'よくある質問' ),
+		array( 'en' => 'Educational Tours', 'ja' => '教育ツアー' ),
+		array( 'en' => 'Programmes', 'ja' => 'プログラム' ),
+		array( 'en' => 'Destinations', 'ja' => '目的地' ),
+		array( 'en' => 'Plan Your Tour', 'ja' => 'ツアーを計画' ),
+		array( 'en' => 'Safety & Info', 'ja' => '安全と情報' ),
+		array( 'en' => 'Resources', 'ja' => 'リソース' ),
+		array( 'en' => 'Contact Us', 'ja' => 'お問い合わせ' ),
+		array( 'en' => 'Request a Proposal', 'ja' => '見積もりを依頼' ),
+		array( 'en' => 'Explore Programmes', 'ja' => 'プログラムを見る' ),
+		array( 'en' => 'From Neon Streets to Ancient Shrines', 'ja' => 'ネオン輝く街から古社寺まで' ),
+	);
+
 	return array(
 		'enabled'          => '1',
 		'enable_education' => '1',
 		'enable_travel'    => '1',
-		'enable_maingate'  => '0',
+		'enable_maingate'  => '1',
 		'mode'             => 'hybrid', // 'hybrid' | 'auto' | 'custom'
-		'phrases'          => array(
-			array( 'en' => 'Home', 'ja' => 'ホーム' ),
-			array( 'en' => 'Study in Japan', 'ja' => '日本留学' ),
-			array( 'en' => 'Work in Japan', 'ja' => '日本で働く' ),
-			array( 'en' => 'Services', 'ja' => 'サービス' ),
-			array( 'en' => 'Our Services', 'ja' => '私たちのサービス' ),
-			array( 'en' => 'Stories', 'ja' => '留学生の声' ),
-			array( 'en' => 'Student Stories', 'ja' => '留学生の声' ),
-			array( 'en' => 'About', 'ja' => '会社概要' ),
-			array( 'en' => 'Contact', 'ja' => 'お問い合わせ' ),
-			array( 'en' => 'Apply Now', 'ja' => '今すぐ申し込む' ),
-			array( 'en' => 'Book Free Demo Class', 'ja' => '無料体験レッスンを予約' ),
-			array( 'en' => 'Get Free Counseling', 'ja' => '無料カウンセリングを受ける' ),
-			array( 'en' => 'Japanese Language Classes in Kathmandu', 'ja' => 'カトマンズの日本語クラス' ),
-			array( 'en' => 'Upcoming Japan Intakes', 'ja' => '日本の入学時期' ),
-			array( 'en' => 'All Intakes', 'ja' => 'すべての入学時期' ),
-			array( 'en' => 'Open Now', 'ja' => '受付中' ),
-			array( 'en' => 'Upcoming', 'ja' => '次回募集' ),
-			array( 'en' => 'Study Destinations', 'ja' => '留学先の都市' ),
-			array( 'en' => 'Study in Japan vs Work in Japan', 'ja' => '日本留学 vs 日本就労の比較' ),
-			array( 'en' => 'Essential Document Checklist', 'ja' => '必要書類チェックリスト' ),
-			array( 'en' => 'Frequently Asked Questions', 'ja' => 'よくある質問' ),
-			array( 'en' => 'Educational Tours', 'ja' => '教育ツアー' ),
-			array( 'en' => 'Programmes', 'ja' => 'プログラム' ),
-			array( 'en' => 'Destinations', 'ja' => '目的地' ),
-			array( 'en' => 'Plan Your Tour', 'ja' => 'ツアーを計画' ),
-			array( 'en' => 'Safety & Info', 'ja' => '安全と情報' ),
-			array( 'en' => 'Resources', 'ja' => 'リソース' ),
-			array( 'en' => 'Contact Us', 'ja' => 'お問い合わせ' ),
-			array( 'en' => 'Request a Proposal', 'ja' => '見積もりを依頼' ),
-			array( 'en' => 'Explore Programmes', 'ja' => 'プログラムを見る' ),
-			array( 'en' => 'From Neon Streets to Ancient Shrines', 'ja' => 'ネオン輝く街から古社寺まで' ),
-		),
+		'phrases'          => array_merge( $base_phrases, kh_get_maingate_curated_phrases() ),
 		'en_overrides'     => array(),
 		'ja_overrides'     => array(),
 	);
@@ -89,6 +389,28 @@ function kh_sanitize_override_map( $raw_map ) {
 	return $clean;
 }
 
+function kh_merge_curated_maingate_phrases( $phrases ) {
+	if ( ! is_array( $phrases ) ) {
+		$phrases = array();
+	}
+	$seen = array();
+	foreach ( $phrases as $row ) {
+		if ( ! is_array( $row ) || empty( $row['en'] ) ) {
+			continue;
+		}
+		$k          = strtolower( trim( (string) preg_replace( '/\s+/u', ' ', (string) $row['en'] ) ) );
+		$seen[ $k ] = true;
+	}
+	foreach ( kh_get_maingate_curated_phrases() as $cur ) {
+		$ck = strtolower( trim( (string) preg_replace( '/\s+/u', ' ', (string) $cur['en'] ) ) );
+		if ( '' !== $ck && ! isset( $seen[ $ck ] ) ) {
+			$phrases[]   = $cur;
+			$seen[ $ck ] = true;
+		}
+	}
+	return $phrases;
+}
+
 function kh_get_edu_translator_settings() {
 	$defaults = kh_get_edu_translator_defaults();
 	$saved    = get_option( 'kh_edu_translator_settings', array() );
@@ -101,13 +423,17 @@ function kh_get_edu_translator_settings() {
 		$mode = 'hybrid';
 	}
 
+	$phrases = ( ! empty( $saved['phrases'] ) && is_array( $saved['phrases'] ) )
+		? kh_merge_curated_maingate_phrases( $saved['phrases'] )
+		: $defaults['phrases'];
+
 	return array(
 		'enabled'          => isset( $saved['enabled'] ) ? (string) $saved['enabled'] : $defaults['enabled'],
 		'enable_education' => isset( $saved['enable_education'] ) ? (string) $saved['enable_education'] : $defaults['enable_education'],
 		'enable_travel'    => isset( $saved['enable_travel'] ) ? (string) $saved['enable_travel'] : $defaults['enable_travel'],
 		'enable_maingate'  => isset( $saved['enable_maingate'] ) ? (string) $saved['enable_maingate'] : $defaults['enable_maingate'],
 		'mode'             => $mode,
-		'phrases'          => ( ! empty( $saved['phrases'] ) && is_array( $saved['phrases'] ) ) ? $saved['phrases'] : $defaults['phrases'],
+		'phrases'          => $phrases,
 		'en_overrides'     => ( isset( $saved['en_overrides'] ) && is_array( $saved['en_overrides'] ) ) ? $saved['en_overrides'] : $defaults['en_overrides'],
 		'ja_overrides'     => ( isset( $saved['ja_overrides'] ) && is_array( $saved['ja_overrides'] ) ) ? $saved['ja_overrides'] : $defaults['ja_overrides'],
 	);
@@ -131,7 +457,7 @@ function kh_is_translator_active_for_current_site() {
 	if ( '1' !== $s['enabled'] ) {
 		return false;
 	}
-	if ( is_front_page() ) {
+	if ( ( function_exists( 'kh_is_maingate_template' ) && kh_is_maingate_template() ) || is_front_page() ) {
 		return '1' === $s['enable_maingate'];
 	}
 	if ( function_exists( 'kh_is_travel_template' ) && kh_is_travel_template() ) {
@@ -1257,6 +1583,7 @@ function kh_output_edu_translator_scripts() {
 	$s = kh_get_edu_translator_settings();
 
 	$can_edit       = current_user_can( 'edit_pages' );
+	$is_maingate    = ( function_exists( 'kh_is_maingate_template' ) && kh_is_maingate_template() ) || is_front_page();
 	$dict           = ( 'auto' === $s['mode'] ) ? array() : $s['phrases'];
 	$en_overrides   = ( 'auto' === $s['mode'] ) ? array() : $s['en_overrides'];
 	$ja_overrides   = ( 'auto' === $s['mode'] ) ? array() : $s['ja_overrides'];
@@ -1266,6 +1593,8 @@ function kh_output_edu_translator_scripts() {
 	<?php if ( $can_edit ) : ?>
 		<!-- Visual Edit Floating Bar & Modal (Visible to Logged-in Editors in Both EN and 日本語) -->
 		<style>
+			body.admin-bar { --kh-admin-h: 32px; }
+			@media (max-width: 782px) { body.admin-bar { --kh-admin-h: 46px; } }
 			#khVisualTrBar {
 				position: fixed;
 				left: 16px;
@@ -1278,6 +1607,19 @@ function kh_output_edu_translator_scripts() {
 					left: 22px;
 					bottom: 132px;
 				}
+			}
+			#khVisualTrBar.kh-vtr-maingate {
+				z-index: 10002;
+				transition: opacity 0.18s ease, transform 0.18s ease;
+			}
+			#khVisualTrBar.kh-vtr-maingate.is-kb-obscured {
+				opacity: 0;
+				pointer-events: none;
+				transform: translateY(8px);
+			}
+			#khVisualTrModal.kh-vtr-maingate-modal,
+			#khVisualMapModal {
+				z-index: 10020 !important;
 			}
 			#khVisualTrBar.hidden {
 				display: none !important;
@@ -1333,14 +1675,14 @@ function kh_output_edu_translator_scripts() {
 			}
 		</style>
 
-		<div id="khVisualTrBar" class="notranslate flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-2xl border border-white/15 text-xs font-bold">
+		<div id="khVisualTrBar" class="notranslate<?php echo $is_maingate ? ' kh-vtr-maingate' : ''; ?> flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-2xl border border-white/15 text-xs font-bold">
 			<button type="button" id="khVisualTrToggle" class="flex items-center gap-2 cursor-pointer">
 				<span>&#9998; Visual Edit:</span>
 				<span id="khVisualTrState" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-200">OFF</span>
 			</button>
 		</div>
 
-		<div id="khVisualTrModal" class="notranslate hidden fixed inset-0 z-[10000] bg-black/50 flex items-center justify-center p-4">
+		<div id="khVisualTrModal" class="notranslate<?php echo $is_maingate ? ' kh-vtr-maingate-modal' : ''; ?> hidden fixed inset-0 z-[10000] bg-black/50 flex items-center justify-center p-4">
 			<div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 text-slate-800">
 				<div class="flex items-center justify-between mb-4">
 					<h3 id="khVisualTrTitle" class="text-lg font-extrabold text-slate-900">Edit Custom Translation</h3>
@@ -1380,6 +1722,7 @@ function kh_output_edu_translator_scripts() {
 		var KH_MEDIA_OVERRIDES = <?php echo wp_json_encode( $media_data ); ?>;
 		var KH_AUTO = <?php echo $auto_enabled ? 'true' : 'false'; ?>;
 		var CAN_EDIT = <?php echo $can_edit ? 'true' : 'false'; ?>;
+		var IS_MAINGATE = <?php echo $is_maingate ? 'true' : 'false'; ?>;
 		var IS_CPT_SINGLE = <?php echo is_singular( array( 'destination', 'employee', 'travel_staff' ) ) ? 'true' : 'false'; ?>;
 		var AJAX_URL = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
 		var TR_NONCE = <?php echo wp_json_encode( wp_create_nonce( 'kh_edu_tr_nonce' ) ); ?>;
@@ -1503,12 +1846,16 @@ function kh_output_edu_translator_scripts() {
 				var btnEn = sw.querySelector('[data-kh-lang="en"]');
 				var btnJa = sw.querySelector('[data-kh-lang="ja"]');
 				if (!thumb || !btnEn || !btnJa) return;
+				var cs = window.getComputedStyle(sw);
+				var padL = parseFloat(cs.paddingLeft) || 4;
+				var padR = parseFloat(cs.paddingRight) || 4;
 				var wEn = btnEn.offsetWidth || 56;
 				var wJa = btnJa.offsetWidth || 72;
 				var w = wEn + (wJa - wEn) * currentRatio;
-				var swW = sw.clientWidth || (wEn + wJa + 12);
-				var maxX = Math.max(0, (swW - 8) - w);
+				var swW = sw.clientWidth || (wEn + wJa + padL + padR + 4);
+				var maxX = Math.max(0, (swW - padL - padR) - w);
 				var x = maxX * currentRatio;
+				thumb.style.left = padL + 'px';
 				thumb.style.width = w + 'px';
 				thumb.style.transform = 'translateX(' + x + 'px)';
 				sw.classList.toggle('is-half', isHalf);
@@ -1578,14 +1925,15 @@ function kh_output_edu_translator_scripts() {
 
 		function collectPlaceholders() {
 			var list = [];
-			document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(function(el){
+			document.querySelectorAll('input[placeholder], textarea[placeholder], input[type="submit"][value]').forEach(function(el){
 				if (el.closest('.kh-lang-switcher, .notranslate, #wpadminbar, #khVisualTrBar, #khVisualTrModal, #khakebot-root')) return;
-				var raw = origPlaceholderMap.has(el) ? origPlaceholderMap.get(el) : (el.getAttribute('placeholder') || '');
+				var isSub = el.tagName === 'INPUT' && (el.type || '').toLowerCase() === 'submit';
+				var raw = origPlaceholderMap.has(el) ? origPlaceholderMap.get(el) : (isSub ? (el.value || '') : (el.getAttribute('placeholder') || ''));
 				var norm = normText(raw);
 				if (!norm || norm.length < 2) return;
 				if (!hasLatin(norm) && !hasJapanese(norm)) return;
 				var origLang = origPlaceholderLangMap.has(el) ? origPlaceholderLangMap.get(el) : detectOrigLang(norm);
-				list.push({ el: el, raw: raw, norm: norm, origLang: origLang });
+				list.push({ el: el, raw: raw, norm: norm, origLang: origLang, isSubmit: isSub });
 			});
 			return list;
 		}
@@ -1634,14 +1982,16 @@ function kh_output_edu_translator_scripts() {
 			markEditable(parent, normText(raw), origLang, node);
 		}
 
-		function replacePlaceholderText(el, raw, origLang, translated) {
+		function replacePlaceholderText(el, raw, origLang, translated, isSubmit) {
 			if (!origPlaceholderMap.has(el)) {
 				origPlaceholderMap.set(el, raw);
 				origPlaceholderLangMap.set(el, origLang);
 				trackedPlaceholders.push(el);
 			}
 			var cleanTr = String(translated || '').replace(/<\/?g[^>]*>/gi, '').trim();
-			if (el.getAttribute('placeholder') !== cleanTr) {
+			if (isSubmit) {
+				if (el.value !== cleanTr) el.value = cleanTr;
+			} else if (el.getAttribute('placeholder') !== cleanTr) {
 				el.setAttribute('placeholder', cleanTr);
 			}
 		}
@@ -1822,11 +2172,13 @@ function kh_output_edu_translator_scripts() {
 				var targetPh = getTargetText(ph.norm, ph.origLang, targetLang);
 				if (targetPh === ph.norm && origPlaceholderMap.has(ph.el)) {
 					var origPhVal = origPlaceholderMap.get(ph.el);
-					if (ph.el.getAttribute('placeholder') !== origPhVal) {
+					if (ph.isSubmit) {
+						if (ph.el.value !== origPhVal) ph.el.value = origPhVal;
+					} else if (ph.el.getAttribute('placeholder') !== origPhVal) {
 						ph.el.setAttribute('placeholder', origPhVal);
 					}
 				} else {
-					replacePlaceholderText(ph.el, ph.raw, ph.origLang, targetPh);
+					replacePlaceholderText(ph.el, ph.raw, ph.origLang, targetPh, ph.isSubmit);
 				}
 			});
 		}
@@ -2277,6 +2629,10 @@ function kh_output_edu_translator_scripts() {
 			});
 
 			var bgSections = detectBgSections();
+			var adminBarEl = document.getElementById('wpadminbar');
+			var adminH = adminBarEl ? adminBarEl.getBoundingClientRect().height : 0;
+			var mgNavEl = IS_MAINGATE ? document.querySelector('.kh-mg-nav') : null;
+			var mgNavH = mgNavEl ? mgNavEl.getBoundingClientRect().height : 0;
 			bgSections.forEach(function(el){
 				var cs = window.getComputedStyle(el);
 				if (cs && cs.position === 'static') {
@@ -2288,7 +2644,12 @@ function kh_output_edu_translator_scripts() {
 				pill.type = 'button';
 				pill.className = 'kh-bg-edit-pill notranslate';
 				pill.innerHTML = '<span>&#128444;</span><span>Change Background</span>';
-				pill.style.top = (rect.top < 80) ? '86px' : '16px';
+				if (IS_MAINGATE) {
+					var safeTop = (rect.top < 115) ? Math.max(12, Math.ceil(adminH + mgNavH - rect.top + 12)) : 12;
+					pill.style.top = Math.min(safeTop, Math.max(12, el.offsetHeight - 44)) + 'px';
+				} else {
+					pill.style.top = (rect.top < 80) ? '86px' : '16px';
+				}
 				pill.addEventListener('click', function(e){
 					e.preventDefault();
 					e.stopPropagation();
@@ -2362,7 +2723,24 @@ function kh_output_edu_translator_scripts() {
 		function initVisualEditor() {
 			if (!CAN_EDIT) return;
 			var toggleBtn = document.getElementById('khVisualTrToggle');
+			var barEl = document.getElementById('khVisualTrBar');
 			var stateEl = document.getElementById('khVisualTrState');
+
+			function syncVisualBarMainGateOverlap() {
+				if (!IS_MAINGATE || !barEl) return;
+				var kbWin = document.getElementById('khakebot-window');
+				var obscured = !!(kbWin && kbWin.classList.contains('kb-open'));
+				barEl.classList.toggle('is-kb-obscured', obscured);
+			}
+
+			if (IS_MAINGATE && barEl) {
+				var kbWinObs = document.getElementById('khakebot-window');
+				if (window.MutationObserver && kbWinObs) {
+					var mo = new MutationObserver(syncVisualBarMainGateOverlap);
+					mo.observe(kbWinObs, { attributes: true, attributeFilter: ['class'] });
+				}
+				syncVisualBarMainGateOverlap();
+			}
 			var modal = document.getElementById('khVisualTrModal');
 			var titleEl = document.getElementById('khVisualTrTitle');
 			var origLabel = document.getElementById('khVisualTrOrigLabel');

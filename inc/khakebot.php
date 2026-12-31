@@ -110,7 +110,7 @@ function kh_get_khakebot_defaults() {
 		'enabled'              => '1',
 		'show_education'       => '1',
 		'show_travel'          => '1',
-		'show_maingate'        => '0',
+		'show_maingate'        => '1',
 		'show_bubble'          => '1',
 		'bot_name'             => 'Khake-chan',
 		'bot_subtitle'         => 'Khakehashi Education Assistant',
@@ -302,7 +302,60 @@ function kh_sanitize_khakebot_settings( $input ) {
 	delete_transient( 'kh_khakebot_site_index_v2_education' );
 	delete_transient( 'kh_khakebot_site_index_v2_travel' );
 	delete_transient( 'kh_khakebot_site_index_v2_maingate' );
+	delete_transient( 'kh_khakebot_site_index_v3_education' );
+	delete_transient( 'kh_khakebot_site_index_v3_travel' );
+	delete_transient( 'kh_khakebot_site_index_v3_maingate' );
 	return $clean;
+}
+
+function kh_get_khakebot_maingate_qa() {
+	$mg_s       = function_exists( 'kh_get_maingate_settings' ) ? kh_get_maingate_settings() : array();
+	$edu_url    = ! empty( $mg_s['edu_btn_url'] ) ? $mg_s['edu_btn_url'] : home_url( '/education/' );
+	$travel_url = ! empty( $mg_s['travel_btn_url'] ) ? $mg_s['travel_btn_url'] : home_url( '/travelsandtours/' );
+	$ssw_url    = ! empty( $mg_s['ssw_btn_url'] ) ? $mg_s['ssw_btn_url'] : 'https://ssw.khakehashi.com/';
+
+	return array(
+		array(
+			'chip'        => 'Education Portal',
+			'chip_ja'     => '教育ポータル',
+			'keywords'    => 'education, study, university, language school, jlpt, n5, n4, visa, coe',
+			'answer'      => 'Khakehashi Education offers JLPT N5 & N4 classes in Kathmandu, partner language schools & universities in Japan, COE documentation, and full student visa guidance.',
+			'answer_ja'   => 'カケハシ教育では、カトマンズでのJLPT N5・N4対策講座、日本の提携日本語学校・大学への進学支援、在留資格認定証明書（COE）および学生ビザ申請を一貫してサポートしています。',
+			'cta_text'    => 'Access Education Portal',
+			'cta_text_ja' => '教育ポータルへ',
+			'cta_url'     => $edu_url,
+		),
+		array(
+			'chip'        => 'Educational Tours',
+			'chip_ja'     => '教育ツアー',
+			'keywords'    => 'tour, tours, travel, school trip, college, itinerary, destinations, grades',
+			'answer'      => 'Khakehashi Educational Tours organizes safe, curriculum-aligned Japan tours for Grades 8–12 schools & colleges with vetted accommodation and 24/7 Japan coordinators.',
+			'answer_ja'   => 'カケハシ教育ツアーでは、中学・高校生（8〜12年生）および大学生向けに、厳選された宿泊施設と日本現地コーディネーターによる24時間安全サポート付きのカリキュラム連動型日本教育ツアーを企画しています。',
+			'cta_text'    => 'Access Tours Portal',
+			'cta_text_ja' => 'ツアーポータルへ',
+			'cta_url'     => $travel_url,
+		),
+		array(
+			'chip'        => 'SSW Partnerships',
+			'chip_ja'     => 'SSWパートナーシップ',
+			'keywords'    => 'ssw, work, sylvia, manpower, talent, skills, preparation, job',
+			'answer'      => 'Khakehashi SSW prepares aspiring Nepali professionals for Japan through Japanese language education, sector-specific skills-test preparation, and workplace orientation in partnership with Sylvia Manpower.',
+			'answer_ja'   => 'カケハシSSWは、Sylvia Manpowerとの提携のもと、日本語教育・分野別技能試験対策・職場オリエンテーションを通じて、日本で活躍を目指すネパール人人材の育成を行っています。',
+			'cta_text'    => 'Access SSW Portal',
+			'cta_text_ja' => 'SSWポータルへ',
+			'cta_url'     => $ssw_url,
+		),
+		array(
+			'chip'        => 'Bagbazar HQ',
+			'chip_ja'     => 'バグバザール本社',
+			'keywords'    => 'office, contact, address, bagbazar, kathmandu, phone, whatsapp, email, map, hours',
+			'answer'      => 'Khakehashi Group HQ: Bagbazar Purple House 2nd Floor, Kathmandu, Nepal | Phone/WhatsApp: +977 976-8582326, +977 980-8628698 | Email: info@khakehashi.com | Sun–Fri 9:00 AM – 5:30 PM NPT.',
+			'answer_ja'   => 'カケハシグループ本社：カトマンズ・バグバザール パープルハウス2階｜電話/WhatsApp：+977 976-8582326 / +977 980-8628698｜メール：info@khakehashi.com｜日〜金 9:00〜17:30（ネパール時間）。',
+			'cta_text'    => 'Contact Headquarters',
+			'cta_text_ja' => '本社へお問い合わせ',
+			'cta_url'     => home_url( '/group-contact/' ),
+		),
+	);
 }
 
 /* ============================================================================
@@ -311,7 +364,7 @@ function kh_sanitize_khakebot_settings( $input ) {
 
 function kh_build_khakebot_site_knowledge( $scope = 'education' ) {
 	$scope  = in_array( $scope, array( 'education', 'travel', 'maingate' ), true ) ? $scope : 'education';
-	$t_key  = 'kh_khakebot_site_index_v2_' . $scope;
+	$t_key  = 'kh_khakebot_site_index_v3_' . $scope;
 	$cached = get_transient( $t_key );
 	if ( is_array( $cached ) ) {
 		return $cached;
@@ -320,6 +373,59 @@ function kh_build_khakebot_site_knowledge( $scope = 'education' ) {
 	$index       = array();
 	$include_edu = ( 'education' === $scope || 'maingate' === $scope );
 	$include_trv = ( 'travel' === $scope || 'maingate' === $scope );
+
+	if ( 'maingate' === $scope ) {
+		$mg_s       = function_exists( 'kh_get_maingate_settings' ) ? kh_get_maingate_settings() : array();
+		$edu_url    = ! empty( $mg_s['edu_btn_url'] ) ? $mg_s['edu_btn_url'] : home_url( '/education/' );
+		$travel_url = ! empty( $mg_s['travel_btn_url'] ) ? $mg_s['travel_btn_url'] : home_url( '/travelsandtours/' );
+		$ssw_url    = ! empty( $mg_s['ssw_btn_url'] ) ? $mg_s['ssw_btn_url'] : 'https://ssw.khakehashi.com/';
+		$edu_desc   = ! empty( $mg_s['edu_description'] ) ? $mg_s['edu_description'] : 'Structured Japanese language classes (JLPT N5 & N4), partner language schools & universities in Japan, COE documentation, and end-to-end student visa guidance.';
+		$trv_desc   = ! empty( $mg_s['travel_description'] ) ? $mg_s['travel_description'] : 'Curriculum-aligned educational tours to Japan for Grades 8–12 schools and colleges — with vetted accommodation, Japan-based coordinators, and 24/7 student safety support.';
+		$ssw_desc   = ! empty( $mg_s['ssw_description'] ) ? $mg_s['ssw_description'] : 'We prepare aspiring Nepali professionals for Japan through Japanese language education, sector-specific skills-test preparation and workplace orientation — in partnership with Sylvia Manpower.';
+
+		$index[] = array(
+			'title'    => 'Khakehashi Group — 3 Specialized Divisions & Trust Strip',
+			'keywords' => 'khakehashi group portal divisions nepal japan bridge corporate hub specialized transparent people first',
+			'answer'   => 'Khakehashi Group bridges Kathmandu and Tokyo through 3 specialized divisions: Khakehashi Education (study & JLPT), Khakehashi Educational Tours (Grades 8–12 school & college tours), and Khakehashi SSW (talent preparation with Sylvia Manpower). Dedicated teams operate across Kathmandu and Japan with transparent, people-first guidance.',
+			'cta_text' => 'Explore Main Gate',
+			'cta_url'  => home_url( '/' ),
+		);
+		$index[] = array(
+			'title'    => 'Khakehashi Education Portal',
+			'keywords' => 'khakehashi education portal study japan nepal jlpt n5 n4 language school university coe student visa consultancy',
+			'answer'   => 'Khakehashi Education — Study in Japan from Nepal: ' . $edu_desc,
+			'cta_text' => ! empty( $mg_s['edu_btn_text'] ) ? $mg_s['edu_btn_text'] : 'Access Education Portal',
+			'cta_url'  => $edu_url,
+		);
+		$index[] = array(
+			'title'    => 'Khakehashi Educational Tours Portal',
+			'keywords' => 'khakehashi educational tours portal school college grades 8 12 tokyo kyoto japan coordinators safety itinerary',
+			'answer'   => 'Khakehashi Educational Tours — Structured Japan Tours for Schools & Colleges: ' . $trv_desc,
+			'cta_text' => ! empty( $mg_s['travel_btn_text'] ) ? $mg_s['travel_btn_text'] : 'Access Tours Portal',
+			'cta_url'  => $travel_url,
+		);
+		$index[] = array(
+			'title'    => 'Khakehashi SSW Talent Preparation & Partnerships',
+			'keywords' => 'khakehashi ssw talent preparation partnerships sylvia manpower skills test orientation specified skilled worker work japan',
+			'answer'   => 'Khakehashi SSW — Preparing people. Bridging futures: ' . $ssw_desc,
+			'cta_text' => ! empty( $mg_s['ssw_btn_text'] ) ? $mg_s['ssw_btn_text'] : 'Access SSW Portal',
+			'cta_url'  => $ssw_url,
+		);
+		$index[] = array(
+			'title'    => 'About Khakehashi Group — Origin Story, Impact & The Khakehashi Way',
+			'keywords' => 'about khakehashi group story origin founders connecting bridge trust 500 98 coe rate waseda sophia tsukuba kuas mission vision accountability khakehashi way',
+			'answer'   => '"Khakehashi" means connecting bridge in Japanese. Born from four founders bridging Nepal & Japan, Khakehashi Group unites 3 specialized divisions (Education, Educational Tours, SSW Partnerships) with 500+ student & travel journeys, 98% COE success rate, 24/7 Kathmandu & Japan teams, and partner universities including Waseda, Sophia, Tsukuba & KUAS.',
+			'cta_text' => 'About Khakehashi Group',
+			'cta_url'  => home_url( '/group-about/' ),
+		);
+		$index[] = array(
+			'title'    => 'Contact Khakehashi Group & Bagbazar HQ',
+			'keywords' => 'contact bagbazar purple house kathmandu hq head office phone whatsapp email hours sun fri desks inquiry',
+			'answer'   => 'Visit our Kathmandu HQ at Bagbazar Purple House 2nd Floor, Kathmandu, Nepal (Sun – Fri, 9:00 AM – 5:30 PM NPT). Phone/WhatsApp: +977 976-8582326, +977 980-8628698 | Email: info@khakehashi.com. Direct routing desks are available for Education (WhatsApp), Educational Tours, and SSW (ssw.khakehashi.com).',
+			'cta_text' => 'Contact Headquarters',
+			'cta_url'  => home_url( '/group-contact/' ),
+		);
+	}
 
 	if ( $include_edu ) {
 	// 1. Live Language Classes from Edu Trust settings.
@@ -607,6 +713,9 @@ function kh_flush_khakebot_index() {
 	delete_transient( 'kh_khakebot_site_index_v2_education' );
 	delete_transient( 'kh_khakebot_site_index_v2_travel' );
 	delete_transient( 'kh_khakebot_site_index_v2_maingate' );
+	delete_transient( 'kh_khakebot_site_index_v3_education' );
+	delete_transient( 'kh_khakebot_site_index_v3_travel' );
+	delete_transient( 'kh_khakebot_site_index_v3_maingate' );
 }
 add_action( 'save_post', 'kh_flush_khakebot_index' );
 
@@ -901,11 +1010,14 @@ function kh_render_khakebot_widget() {
 		return;
 	}
 
-	if ( is_front_page() ) {
+	$is_maingate = ( function_exists( 'kh_is_maingate_template' ) && kh_is_maingate_template() ) || is_front_page();
+	$is_travel   = ! $is_maingate && ( function_exists( 'kh_is_travel_template' ) && kh_is_travel_template() );
+
+	if ( $is_maingate ) {
 		if ( '1' !== $s['show_maingate'] ) {
 			return;
 		}
-	} elseif ( function_exists( 'kh_is_travel_template' ) && kh_is_travel_template() ) {
+	} elseif ( $is_travel ) {
 		if ( '1' !== $s['show_travel'] ) {
 			return;
 		}
@@ -915,22 +1027,28 @@ function kh_render_khakebot_widget() {
 		}
 	}
 
-	$is_travel  = ( function_exists( 'kh_is_travel_template' ) && kh_is_travel_template() );
-	$scope      = is_front_page() ? 'maingate' : ( $is_travel ? 'travel' : 'education' );
-	$accent     = $is_travel ? '#1a2d4f' : '#E84122';
-	$accent2    = $is_travel ? '#2a6db5' : '#3B939B';
+	$scope      = $is_maingate ? 'maingate' : ( $is_travel ? 'travel' : 'education' );
+	$accent     = $is_travel ? '#1a2d4f' : ( $is_maingate ? '#0F766E' : '#E84122' );
+	$accent2    = $is_travel ? '#2a6db5' : ( $is_maingate ? '#0B2545' : '#3B939B' );
 	$grad_css   = $is_travel
 		? 'linear-gradient(135deg, #1a2d4f 0%, #2a6db5 65%, #3B939B 100%)'
-		: 'linear-gradient(135deg, #1D3557 0%, #3B939B 38%, #E84122 76%, #F07F13 100%)';
+		: ( $is_maingate
+			? 'linear-gradient(135deg, #EC4724 0%, #5F849A 40%, #0F766E 72%, #0B2545 100%)'
+			: 'linear-gradient(135deg, #1D3557 0%, #3B939B 38%, #E84122 76%, #F07F13 100%)' );
 	$icon_url          = $s['mascot_icon'];
 	$hover_icon_url    = $s['mascot_hover_icon'];
 	$thinking_icon_url = $s['mascot_thinking_icon'];
 	$sad_icon_url      = $s['mascot_sad_icon'];
-	$bot_name          = $is_travel ? $s['travel_bot_name'] : $s['bot_name'];
-	$bot_sub    = $is_travel ? $s['travel_bot_subtitle'] : $s['bot_subtitle'];
-	$bubble_txt = $is_travel ? $s['travel_bubble_text'] : $s['bubble_text'];
-	$welcome    = $is_travel ? $s['travel_welcome_msg'] : $s['welcome_msg'];
-	$qa_list    = $is_travel ? $s['travel_qa'] : $s['qa'];
+	$bot_name          = $is_travel ? $s['travel_bot_name'] : ( $is_maingate ? 'Khake-chan Group' : $s['bot_name'] );
+	$bot_sub    = $is_travel ? $s['travel_bot_subtitle'] : ( $is_maingate ? 'Education · Tours · SSW Guide' : $s['bot_subtitle'] );
+	$bubble_txt = $is_travel ? $s['travel_bubble_text'] : ( $is_maingate ? 'Explore Khakehashi!' : $s['bubble_text'] );
+	$welcome    = $is_travel
+		? $s['travel_welcome_msg']
+		: ( $is_maingate
+			? 'Konnichiwa! Welcome to Khakehashi Group. Ask me about our Education Consultancy, Educational Tours, or SSW Talent Preparation (ssw.khakehashi.com)!'
+			: $s['welcome_msg'] );
+	$maingate_qa = kh_get_khakebot_maingate_qa();
+	$qa_list    = $is_maingate ? $maingate_qa : ( $is_travel ? $s['travel_qa'] : $s['qa'] );
 	$site_index = kh_build_khakebot_site_knowledge( $scope );
 	$tr_contact = ( $is_travel && function_exists( 'kh_get_site_contact' ) ) ? kh_get_site_contact() : array();
 	$travel_wa  = ! empty( $tr_contact['whatsapp_number'] ) ? preg_replace( '/[^0-9]/', '', (string) $tr_contact['whatsapp_number'] ) : '9779747533190';
@@ -956,7 +1074,8 @@ function kh_render_khakebot_widget() {
 		}
 	}
 
-	$thought_src  = $is_travel ? ( $s['travel_thought_lines'] ?? '' ) : ( $s['thought_lines'] ?? '' );
+	$maingate_thoughts = "Study, Tours, or SSW?\nNeed portal help?\nExplore SSW prep?\nVisit Bagbazar HQ?";
+	$thought_src  = $is_maingate ? $maingate_thoughts : ( $is_travel ? ( $s['travel_thought_lines'] ?? '' ) : ( $s['thought_lines'] ?? '' ) );
 	$raw_thoughts = preg_split( '/\r\n|\r|\n/', (string) $thought_src );
 	$thoughts     = array();
 	foreach ( $raw_thoughts as $tl ) {
@@ -1272,9 +1391,87 @@ function kh_render_khakebot_widget() {
 			border-color: <?php echo esc_attr( $accent ); ?>;
 			color: #ffffff;
 		}
+		#khakebot-root.kh-kb-maingate {
+			left: 16px;
+			bottom: 16px;
+			gap: 8px;
+			z-index: 10000;
+		}
+		#khakebot-root.kh-kb-maingate.is-chat-open {
+			z-index: 10005;
+		}
+		#khakebot-root.kh-kb-maingate .kh-kb-launcher-row {
+			position: relative;
+		}
+		#khakebot-root.kh-kb-maingate #khakebot-launcher {
+			width: 52px;
+			height: 52px;
+		}
+		#khakebot-root.kh-kb-maingate #khakebot-launcher.has-mascot-img {
+			width: 64px;
+			height: 64px;
+		}
+		#khakebot-root.kh-kb-maingate #khakebot-bubble {
+			max-width: calc(100vw - 110px);
+			font-size: 12px;
+			line-height: 1.35;
+			padding: 8px 12px;
+			border-radius: 18px;
+			gap: 8px;
+		}
+		#khakebot-root.kh-kb-maingate #khakebot-window {
+			width: min(380px, calc(100vw - 24px));
+			height: min(460px, calc(100dvh - 150px));
+			max-height: calc(100dvh - 150px);
+		}
+		@media (min-width: 640px) {
+			#khakebot-root.kh-kb-maingate {
+				left: 22px;
+				bottom: 22px;
+				gap: 8px;
+			}
+			#khakebot-root.kh-kb-maingate #khakebot-launcher.has-mascot-img {
+				width: 72px;
+				height: 72px;
+			}
+			#khakebot-root.kh-kb-maingate #khakebot-bubble {
+				min-width: 170px;
+				max-width: 240px;
+				font-size: 12.5px;
+				line-height: 1.35;
+				padding: 8px 14px;
+				border-radius: 20px;
+			}
+		}
+		#khakebot-root.kh-kb-maingate #khakebot-chips {
+			max-height: 78px;
+			padding: 8px 10px;
+			gap: 6px;
+		}
+		#khakebot-root.kh-kb-maingate .kh-kb-chip {
+			font-size: 11.5px;
+			font-weight: 700;
+			line-height: 1.25;
+			padding: 5px 10px;
+			border-radius: 9999px;
+			border: 1px solid #cbd5e1;
+			background: #f8fafc;
+			color: #0f172a;
+			cursor: pointer;
+			white-space: nowrap;
+			transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+		}
+		#khakebot-root.kh-kb-maingate .kh-kb-chip:hover,
+		#khakebot-root.kh-kb-maingate .kh-kb-chip:focus-visible {
+			background: #0F766E;
+			border-color: #0F766E;
+			color: #ffffff;
+			transform: translateY(-1px);
+			outline: none;
+		}
 	</style>
 
-	<div id="khakebot-root" class="notranslate">
+	<div id="khakebot-root" class="notranslate<?php echo $is_maingate ? ' kh-kb-maingate' : ''; ?>">
 		<!-- Compact Fixed-Size Chat Window (280x360px) -->
 		<div id="khakebot-window" role="dialog" aria-label="<?php echo esc_attr( $bot_name ); ?>">
 			<!-- Header -->
@@ -1298,6 +1495,10 @@ function kh_render_khakebot_widget() {
 			<!-- Scrollable Fixed-Height Messages -->
 			<div id="khakebot-messages"></div>
 
+			<?php if ( $is_maingate ) : ?>
+				<div id="khakebot-chips" role="group" aria-label="Quick topics"></div>
+			<?php endif; ?>
+
 			<div id="khakebot-voice-status" role="status" aria-live="polite"></div>
 
 			<!-- Voice Language Selector Bar -->
@@ -1314,7 +1515,7 @@ function kh_render_khakebot_widget() {
 
 			<!-- Input Form -->
 			<form id="khakebot-form" style="flex:0 0 auto;padding:10px 12px 12px;background:#fff;border-top:1px solid #f1f5f9;display:flex;align-items:center;gap:8px;">
-				<input type="text" id="khakebot-input" placeholder="Ask about Japan study, visas, or Japanese..." autocomplete="off" style="flex:1;min-width:0;font-size:14px;padding:10px 14px;border-radius:12px;border:1px solid #cbd5e1;outline:none;" />
+				<input type="text" id="khakebot-input" placeholder="<?php echo esc_attr( $is_maingate ? 'Ask about Education, Tours, SSW, or HQ...' : 'Ask about Japan study, visas, or Japanese...' ); ?>" autocomplete="off" style="flex:1;min-width:0;font-size:14px;padding:10px 14px;border-radius:12px;border:1px solid #cbd5e1;outline:none;" />
 				<button type="button" id="khakebot-mic" aria-label="Voice input" title="Speak in any language"<?php echo empty( $s['ai_api_key'] ) ? ' disabled style="display:none;"' : ''; ?>>
 					<svg style="width:17px;height:17px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
 				</button>
@@ -1323,7 +1524,7 @@ function kh_render_khakebot_widget() {
 		</div>
 
 		<!-- Compact Launcher Row (dedicated bottom-left corner, never collides with right-side Social / Back-to-Top) -->
-		<div style="display:flex;align-items:center;gap:8px;flex-direction:row;">
+		<div class="kh-kb-launcher-row" style="display:flex;align-items:center;gap:8px;flex-direction:row;">
 			<button type="button" id="khakebot-launcher" class="<?php echo ! empty( $icon_url ) ? 'has-mascot-img' : ''; ?><?php echo ! empty( $hover_icon_url ) ? ' has-hover-img' : ''; ?>" aria-label="Open <?php echo esc_attr( $bot_name ); ?>" style="background:<?php echo ! empty( $icon_url ) ? 'transparent' : esc_attr( $grad_css ); ?>;">
 				<?php if ( ! empty( $icon_url ) ) : ?>
 					<img src="<?php echo esc_url( $icon_url ); ?>" alt="<?php echo esc_attr( $bot_name ); ?>" class="kh-mascot-default" decoding="sync" style="width:100%;height:100%;object-fit:contain;display:block;">
@@ -1371,6 +1572,7 @@ function kh_render_khakebot_widget() {
 		var KB_THOUGHTS = <?php echo wp_json_encode( $thoughts ); ?>;
 		var chatHistory = [];
 
+		var rootEl = document.getElementById('khakebot-root');
 		var win = document.getElementById('khakebot-window');
 		var launcher = document.getElementById('khakebot-launcher');
 		var closeBtn = document.getElementById('khakebot-close');
@@ -1520,7 +1722,8 @@ function kh_render_khakebot_widget() {
 			var formatted = esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
 			var html = '<div>' + formatted + '</div>';
 			if (ctaText && ctaUrl) {
-				html += '<a href="' + esc(ctaUrl) + '" style="display:inline-block;margin-top:5px;font-size:11px;font-weight:700;text-decoration:underline;color:' + KB_ACCENT + ';">' + esc(ctaText) + ' &rarr;</a>';
+				var isExt = /^https?:\/\//i.test(ctaUrl) && ctaUrl.indexOf(window.location.origin) !== 0;
+				html += '<a href="' + esc(ctaUrl) + '"' + (isExt ? ' target="_blank" rel="noopener noreferrer"' : '') + ' style="display:inline-block;margin-top:5px;font-size:11px;font-weight:700;text-decoration:underline;color:' + KB_ACCENT + ';">' + esc(ctaText) + ' &rarr;</a>';
 			}
 			if (userQuery) {
 				var qEnc = encodeURIComponent((KB_IS_TRAVEL ? 'Hello Khakehashi Tours! I have a question: ' : 'Hello Khakehashi! I have a question: ') + userQuery);
@@ -1652,7 +1855,44 @@ function kh_render_khakebot_widget() {
 		}
 
 		var initialized = false;
+		function renderMainGateChips() {
+			if (!chips || KB_SCOPE !== 'maingate' || !Array.isArray(KB_QA)) return;
+			var curLang = (localStorage.getItem('kh_edu_lang_v3') === 'ja') ? 'ja' : 'en';
+			chips.innerHTML = '';
+			KB_QA.forEach(function(item){
+				if (!item || !item.chip) return;
+				var label = (curLang === 'ja' && item.chip_ja) ? item.chip_ja : item.chip;
+				var btn = document.createElement('button');
+				btn.type = 'button';
+				btn.className = 'kh-kb-chip';
+				btn.textContent = label;
+				btn.addEventListener('click', function(){
+					var activeLang = (localStorage.getItem('kh_edu_lang_v3') === 'ja') ? 'ja' : 'en';
+					var localizedItem = {
+						answer: (activeLang === 'ja' && item.answer_ja) ? item.answer_ja : item.answer,
+						cta_text: (activeLang === 'ja' && item.cta_text_ja) ? item.cta_text_ja : item.cta_text,
+						cta_url: item.cta_url
+					};
+					handleQuery((activeLang === 'ja' && item.chip_ja) ? item.chip_ja : item.chip, localizedItem);
+				});
+				chips.appendChild(btn);
+			});
+			if (input) {
+				input.placeholder = (curLang === 'ja') ? '教育・ツアー・SSW・本社について質問...' : 'Ask about Education, Tours, SSW, or HQ...';
+			}
+		}
+		if (chips && KB_SCOPE === 'maingate') {
+			renderMainGateChips();
+			document.addEventListener('click', function(ev){
+				if (ev.target && ev.target.closest && ev.target.closest('.kh-lang-switcher')) {
+					setTimeout(renderMainGateChips, 40);
+				}
+			});
+		}
+
 		function openChat(seedThought) {
+			if (KB_SCOPE === 'maingate') renderMainGateChips();
+			if (rootEl) rootEl.classList.add('is-chat-open');
 			win.classList.add('kb-open');
 			launcher.classList.add('is-chat-open');
 			setLauncherMood('normal');
@@ -1894,6 +2134,7 @@ function kh_render_khakebot_widget() {
 			} else {
 				releaseMicStream();
 			}
+			if (rootEl) rootEl.classList.remove('is-chat-open');
 			win.classList.remove('kb-open');
 			launcher.classList.remove('is-chat-open');
 			if (!thoughtDismissed) scheduleNextThought(18000);
@@ -1965,7 +2206,13 @@ function kh_handle_khakebot_ai() {
 	}
 
 	$site_index = kh_build_khakebot_site_knowledge( $scope );
-	$qa_list    = ( 'travel' === $scope ) ? $s['travel_qa'] : $s['qa'];
+	if ( 'travel' === $scope ) {
+		$qa_list = $s['travel_qa'];
+	} elseif ( 'maingate' === $scope ) {
+		$qa_list = kh_get_khakebot_maingate_qa();
+	} else {
+		$qa_list = $s['qa'];
+	}
 	$ctx_lines  = array();
 	foreach ( array_slice( $qa_list, 0, 10 ) as $q ) {
 		if ( ! empty( $q['chip'] ) && ! empty( $q['answer'] ) ) {
@@ -2010,6 +2257,8 @@ function kh_handle_khakebot_ai() {
 	$mood_rule = $lang_rule . " Keep every reply short and concise (2-4 sentences max, under 80 words; never write long essays). Start your reply with one mood tag: [MOOD:smiling], [MOOD:thinking], [MOOD:sad], or [MOOD:normal] matching your reply's emotion.";
 	if ( 'travel' === $scope ) {
 		$sys = "You are KhakeBot, the Educational Tours Advisor for Khakehashi Educational Tours & Travels (Bagbazar, Kathmandu). Answer naturally in your own voice using the context below when relevant. Keep replies concise and friendly." . $mood_rule . "\n\nLive Info: {$live_extra}\n\nContext:\n" . implode( "\n", $ctx_lines );
+	} elseif ( 'maingate' === $scope ) {
+		$sys = "You are Khake-chan Group, the Executive Corporate Portal Advisor for Khakehashi Group (Bagbazar Purple House 2nd Floor, Kathmandu). Help visitors route cleanly across our 3 specialized divisions—Khakehashi Education (/education/), Khakehashi Educational Tours (/travelsandtours/), and Khakehashi SSW (https://ssw.khakehashi.com/, in partnership with Sylvia Manpower)—as well as our Group About (/group-about/) and Kathmandu HQ Contact (/group-contact/). Never use Markdown tables." . $mood_rule . "\n\nLive Info: {$live_extra}\n\nContext:\n" . implode( "\n", $ctx_lines );
 	} else {
 		$sys = "You are Khake-chan, the Japan Study & Career Advisor for Khakehashi Education Consultancy (Bagbazar, Kathmandu). Answer naturally in your own voice—whether the visitor asks about studying/working in Japan, learning Japanese, Khakehashi universities, or casual topics—using the live info and context below when relevant. Never use Markdown tables." . $mood_rule . "\n\nLive Info: {$live_extra}\n\nContext:\n" . implode( "\n", $ctx_lines );
 	}

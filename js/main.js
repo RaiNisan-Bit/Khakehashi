@@ -191,6 +191,7 @@ if (typeof lucide !== "undefined") {
   const links = document.querySelectorAll('nav a, #mobileNav a');
   const currentUrl = window.location.href.replace(/\/+$/, '');
   links.forEach(link => {
+    if (link.closest('.kh-mg-nav')) return;
     const linkUrl = (link.href || '').replace(/\/+$/, '');
     if (linkUrl && linkUrl === currentUrl) {
       link.classList.add('relative', 'text-[#EC4724]');

@@ -14,6 +14,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Determine whether the current request is a Main Gate portal page
+ * (Main Gate front page, Group About, or Group Contact).
+ *
+ * @return bool
+ */
+function kh_is_maingate_template() {
+	return is_front_page()
+		|| is_page( array( 'group-about', 'group-contact' ) )
+		|| is_page_template( array( 'page-group-about.php', 'page-group-contact.php' ) );
+}
+
+/**
  * Return default Main Gate Portal settings.
  *
  * @return array<string, string>
@@ -21,16 +33,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 function kh_get_maingate_defaults() {
 	$theme_uri = get_template_directory_uri();
 	return array(
-		'portal_logo'        => $theme_uri . '/assets/1x/no-bg-logo.png',
+		'portal_logo'        => $theme_uri . '/assets/Group.png',
 		'portal_name'        => 'Khakehashi Group',
 		'hero_badge'         => 'Operational Divisions',
 		'hero_title'         => 'Select Your Specialized Portal',
-		'hero_description'   => 'Navigate directly to our dedicated Japan Education Consultancy or Educational Tours platforms below.',
+		'hero_description'   => 'Navigate directly to our dedicated Japan Education Consultancy, Educational Tours, or SSW Talent Preparation platforms below.',
 		'edu_logo'           => $theme_uri . '/assets/1x/no-bg-logo.png',
 		'edu_badge'          => 'Language & Visa Consultancy',
 		'edu_title'          => 'Khakehashi Education',
-		'edu_subtitle'       => 'Study & Work in Japan from Nepal',
-		'edu_description'    => 'Immersive Japanese language classes (JLPT / NAT / JFT), university & vocational admissions, SSW/TITP work visas, and end-to-end documentation support.',
+		'edu_subtitle'       => 'Study in Japan from Nepal',
+		'edu_description'    => 'Structured Japanese language classes (JLPT N5 & N4), partner language schools & universities in Japan, COE documentation, and end-to-end student visa guidance.',
 		'edu_btn_text'       => 'Access Education Portal',
 		'edu_btn_url'        => home_url( '/education/' ),
 		'travel_logo'        => $theme_uri . '/assets/travellogo.jpg',
@@ -40,6 +52,13 @@ function kh_get_maingate_defaults() {
 		'travel_description' => 'Curriculum-aligned educational tours to Japan for Grades 8–12 schools and colleges — with vetted accommodation, Japan-based coordinators, and 24/7 student safety support.',
 		'travel_btn_text'    => 'Access Tours Portal',
 		'travel_btn_url'     => home_url( '/travelsandtours/' ),
+		'ssw_logo'           => $theme_uri . '/assets/1x/no-bg-logo.png',
+		'ssw_badge'          => 'Nepal × Japan · SSW',
+		'ssw_title'          => 'Khakehashi SSW',
+		'ssw_subtitle'       => 'Preparing people. Bridging futures.',
+		'ssw_description'    => 'We prepare aspiring Nepali professionals for Japan through Japanese language education, sector-specific skills-test preparation and workplace orientation — in partnership with Sylvia Manpower.',
+		'ssw_btn_text'       => 'Access SSW Portal',
+		'ssw_btn_url'        => 'https://ssw.khakehashi.com/',
 	);
 }
 
@@ -60,6 +79,11 @@ function kh_get_maingate_settings( $post_id = 0 ) {
 	foreach ( $defaults as $key => $default_val ) {
 		if ( isset( $saved[ $key ] ) && '' !== trim( (string) $saved[ $key ] ) ) {
 			$out[ $key ] = (string) $saved[ $key ];
+			continue;
+		}
+		// Never fall back to legacy page ACF fields for portal_logo so Group.png remains consistent.
+		if ( 'portal_logo' === $key ) {
+			$out[ $key ] = $default_val;
 			continue;
 		}
 		// Fallback to existing ACF field on Front Page if present.
@@ -88,8 +112,8 @@ function kh_get_maingate_settings( $post_id = 0 ) {
 function kh_sanitize_maingate_settings( $input ) {
 	$defaults = kh_get_maingate_defaults();
 	$clean    = array();
-	$url_keys = array( 'portal_logo', 'edu_logo', 'edu_btn_url', 'travel_logo', 'travel_btn_url' );
-	$ta_keys  = array( 'hero_description', 'edu_description', 'travel_description' );
+	$url_keys = array( 'portal_logo', 'edu_logo', 'edu_btn_url', 'travel_logo', 'travel_btn_url', 'ssw_logo', 'ssw_btn_url' );
+	$ta_keys  = array( 'hero_description', 'edu_description', 'travel_description', 'ssw_description' );
 
 	if ( ! is_array( $input ) ) {
 		return $defaults;
@@ -172,6 +196,7 @@ function kh_render_maingate_settings_page() {
 				<a href="#mg-branding" class="nav-tab nav-tab-active" data-tab="mg-branding">1. Group Branding</a>
 				<a href="#mg-edu" class="nav-tab" data-tab="mg-edu">2. Education Card</a>
 				<a href="#mg-travel" class="nav-tab" data-tab="mg-travel">3. Educational Tours Card</a>
+				<a href="#mg-ssw" class="nav-tab" data-tab="mg-ssw">4. SSW Card</a>
 			</h2>
 
 			<div id="mg-branding" class="kh-mg-panel" style="background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:18px 22px;">
@@ -274,6 +299,42 @@ function kh_render_maingate_settings_page() {
 				</table>
 			</div>
 
+			<div id="mg-ssw" class="kh-mg-panel" style="display:none;background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:18px 22px;">
+				<table class="form-table">
+					<tr>
+						<th><label for="mg_ssw_logo">SSW Logo</label></th>
+						<td>
+							<input type="url" id="mg_ssw_logo" name="kh_maingate_settings[ssw_logo]" value="<?php echo esc_url( $s['ssw_logo'] ); ?>" class="regular-text" style="width:72%;" />
+							<button type="button" class="button kh-media-pick" data-target="mg_ssw_logo">Choose Image</button>
+						</td>
+					</tr>
+					<tr>
+						<th><label for="mg_ssw_badge">Badge</label></th>
+						<td><input type="text" id="mg_ssw_badge" name="kh_maingate_settings[ssw_badge]" value="<?php echo esc_attr( $s['ssw_badge'] ); ?>" class="regular-text" style="width:100%;" /></td>
+					</tr>
+					<tr>
+						<th><label for="mg_ssw_title">Title</label></th>
+						<td><input type="text" id="mg_ssw_title" name="kh_maingate_settings[ssw_title]" value="<?php echo esc_attr( $s['ssw_title'] ); ?>" class="regular-text" style="width:100%;" /></td>
+					</tr>
+					<tr>
+						<th><label for="mg_ssw_sub">Subtitle</label></th>
+						<td><input type="text" id="mg_ssw_sub" name="kh_maingate_settings[ssw_subtitle]" value="<?php echo esc_attr( $s['ssw_subtitle'] ); ?>" class="regular-text" style="width:100%;" /></td>
+					</tr>
+					<tr>
+						<th><label for="mg_ssw_desc">Description</label></th>
+						<td><textarea id="mg_ssw_desc" name="kh_maingate_settings[ssw_description]" rows="3" style="width:100%;"><?php echo esc_textarea( $s['ssw_description'] ); ?></textarea></td>
+					</tr>
+					<tr>
+						<th><label for="mg_ssw_btn">Button Label</label></th>
+						<td><input type="text" id="mg_ssw_btn" name="kh_maingate_settings[ssw_btn_text]" value="<?php echo esc_attr( $s['ssw_btn_text'] ); ?>" class="regular-text" style="width:100%;" /></td>
+					</tr>
+					<tr>
+						<th><label for="mg_ssw_url">Button URL (External Redirect)</label></th>
+						<td><input type="url" id="mg_ssw_url" name="kh_maingate_settings[ssw_btn_url]" value="<?php echo esc_url( $s['ssw_btn_url'] ); ?>" class="regular-text" style="width:100%;" /></td>
+					</tr>
+				</table>
+			</div>
+
 			<?php submit_button( 'Save Main Gate Settings' ); ?>
 		</form>
 	</div>
@@ -301,3 +362,49 @@ function kh_render_maingate_settings_page() {
 	</script>
 	<?php
 }
+
+/**
+ * Auto-create Main Gate About (`/group-about/`) and Contact (`/group-contact/`) pages once
+ * so Main Gate navigation works out of the box locally and on live after theme update.
+ */
+function kh_maybe_create_maingate_pages() {
+	if ( get_option( 'kh_maingate_pages_v1' ) ) {
+		return;
+	}
+
+	$pages = array(
+		array(
+			'slug'     => 'group-about',
+			'title'    => 'About Khakehashi Group',
+			'template' => 'page-group-about.php',
+		),
+		array(
+			'slug'     => 'group-contact',
+			'title'    => 'Contact Khakehashi Group',
+			'template' => 'page-group-contact.php',
+		),
+	);
+
+	foreach ( $pages as $pg ) {
+		$existing = get_page_by_path( $pg['slug'] );
+		if ( $existing ) {
+			$pid = (int) $existing->ID;
+		} else {
+			$pid = wp_insert_post(
+				array(
+					'post_type'   => 'page',
+					'post_status' => 'publish',
+					'post_title'  => $pg['title'],
+					'post_name'   => $pg['slug'],
+				),
+				true
+			);
+		}
+		if ( ! is_wp_error( $pid ) && $pid ) {
+			update_post_meta( $pid, '_wp_page_template', $pg['template'] );
+		}
+	}
+
+	update_option( 'kh_maingate_pages_v1', '1', false );
+}
+add_action( 'init', 'kh_maybe_create_maingate_pages', 20 );
